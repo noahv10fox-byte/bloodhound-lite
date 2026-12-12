@@ -1,0 +1,63 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {
+      "id": "user:alice",
+      "name": "ALICE",
+      "type": "user",
+      "properties": {"display_name": "Alice Novak", "enabled": true}
+    },
+    {
+      "id": "group:helpdesk",
+      "name": "HELPDESK",
+      "type": "group",
+      "properties": {"description": "First line support"}
+    },
+    {
+      "id": "group:tier2",
+      "name": "TIER2 ADMINS",
+      "type": "group",
+      "properties": {"description": "Second line support"}
+    },
+    {
+      "id": "group:domain-admins",
+      "name": "DOMAIN ADMINS",
+      "type": "group",
+      "properties": {"admin_count": 3}
+    },
+    {
+      "id": "user:da",
+      "name": "DA.ADMIN",
+      "type": "user",
+      "properties": {"display_name": "Domain Admin", "admin_count": 1}
+    },
+    {
+      "id": "user:bob",
+      "name": "BOB",
+      "type": "user",
+      "properties": {"enabled": true}
+    },
+    {
+      "id": "computer:dc01",
+      "name": "DC01.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"is_dc": true, "operating_system": "Windows Server 2022"}
+    },
+    {
+      "id": "computer:ws01",
+      "name": "WS01.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"operating_system": "Windows 11"}
+    }
+  ],
+  "relations": [
+    {"source": "user:alice", "relation": "MemberOf", "target": "group:helpdesk"},
+    {"source": "group:helpdesk", "relation": "MemberOf", "target": "group:tier2"},
+    {"source": "group:tier2", "relation": "MemberOf", "target": "group:domain-admins"},
+    {"source": "user:da", "relation": "MemberOf", "target": "group:domain-admins"},
+    {"source": "user:da", "relation": "AdminTo", "target": "computer:dc01"},
+    {"source": "user:da", "relation": "HasSession", "target": "computer:ws01"}
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "users": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1-1001",
+      "Properties": {
+        "name": "ALICE@CORP.LOCAL",
+        "samaccountname": "alice",
+        "enabled": true,
+        "admincount": 0,
+        "distinguishedname": "CN=Alice,OU=Workstations,DC=corp,DC=local"
+      },
+      "Aces": [],
+      "Members": [],
+      "Sessions": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1-1002",
+      "Properties": {
+        "name": "BOB@CORP.LOCAL",
+        "samaccountname": "bob",
+        "enabled": true,
+        "dontreqpreauth": true,
+        "distinguishedname": "CN=Bob,OU=Workstations,DC=corp,DC=local"
+      },
+      "Aces": [],
+      "Members": [],
+      "Sessions": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1-1003",
+      "Properties": {
+        "name": "SVC-SQL@CORP.LOCAL",
+        "samaccountname": "svc-sql",
+        "enabled": true,
+        "hasspn": true,
+        "serviceprincipalnames": ["MSSQLSvc/sql01.corp.local:1433"],
+        "distinguishedname": "CN=Svc-Sql,OU=Workstations,DC=corp,DC=local"
+      },
+      "Aces": [],
+      "Members": [],
+      "Sessions": []
+    }
+  ],
+  "groups": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1-2001",
+      "Properties": {
+        "name": "HELPDESK@CORP.LOCAL",
+        "samaccountname": "helpdesk",
+        "admincount": 0,
+        "distinguishedname": "CN=Helpdesk,OU=Admins,DC=corp,DC=local"
+      },
+      "Members": [{"ObjectIdentifier": "S-1-5-21-1-1001"}],
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1-2002",
+      "Properties": {
+        "name": "DOMAIN ADMINS@CORP.LOCAL",
+        "samaccountname": "domain admins",
+        "admincount": 2,
+        "distinguishedname": "CN=Domain Admins,OU=Admins,DC=corp,DC=local"
+      },
+      "Members": [{"ObjectIdentifier": "S-1-5-21-1-2001"}],
+      "Aces": []
+    }
+  ],
+  "computers": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1-3001",
+      "Properties": {
+        "name": "DC01.CORP.LOCAL",
+        "isdc": true,
+        "distinguishedname": "CN=DC01,OU=Domain Controllers,DC=corp,DC=local"
+      },
+      "Sessions": [{"UserSID": "S-1-5-21-1-1001"}],
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1-3002",
+      "Properties": {
+        "name": "WS01.CORP.LOCAL",
+        "admincount": 0,
+        "distinguishedname": "CN=WS01,OU=Workstations,DC=corp,DC=local"
+      },
+      "Sessions": [],
+      "Aces": [
+        {
+          "PrincipalSID": "S-1-5-21-1-1002",
+          "RightName": "GenericWrite",
+          "IsInherited": false
+        },
+        {
+          "PrincipalSID": "S-1-5-21-1-1002",
+          "RightName": "WriteSPN",
+          "IsInherited": false
+        },
+        {
+          "PrincipalSID": "S-1-5-21-1-1003",
+          "RightName": "GenericAll",
+          "IsInherited": true
+        }
+      ]
+    }
+  ],
+  "ous": [
+    {
+      "ObjectIdentifier": "OU-ADMINS",
+      "Properties": {
+        "name": "OU=Admins,DC=corp,DC=local",
+        "guid": "{11111111-1111-1111-1111-111111111111}",
+        "distinguishedname": "OU=Admins,DC=corp,DC=local"
+      },
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "OU-WORKSTATIONS",
+      "Properties": {
+        "name": "OU=Workstations,DC=corp,DC=local",
+        "distinguishedname": "OU=Workstations,DC=corp,DC=local"
+      },
+      "Aces": []
+    }
+  ],
+  "gpos": [
+    {
+      "ObjectIdentifier": "GPO-BASELINE",
+      "Properties": {"name": "Baseline GPO", "guid": "{22222222-2222-2222-2222-222222222222}"},
+      "Links": [{"GUID": "{11111111-1111-1111-1111-111111111111}", "IsEnforced": true}],
+      "Aces": []
+    }
+  ],
+  "domains": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1",
+      "Properties": {"name": "CORP.LOCAL", "domain": "CORP.LOCAL"},
+      "Aces": [
+        {
+          "PrincipalSID": "S-1-5-21-1-1003",
+          "RightName": "DCSync",
+          "IsInherited": false
+        }
+      ]
+    }
+  ]
+}

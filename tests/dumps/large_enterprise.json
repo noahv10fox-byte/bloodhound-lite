@@ -1,0 +1,2381 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "LARGE.EXAMPLE",
+  "objects": [
+    {
+      "id": "domain:large",
+      "name": "LARGE.EXAMPLE",
+      "type": "domain"
+    },
+    {
+      "id": "ou:dept00",
+      "name": "OU=DEPT00,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept01",
+      "name": "OU=DEPT01,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept02",
+      "name": "OU=DEPT02,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept03",
+      "name": "OU=DEPT03,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept04",
+      "name": "OU=DEPT04,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept05",
+      "name": "OU=DEPT05,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept06",
+      "name": "OU=DEPT06,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept07",
+      "name": "OU=DEPT07,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept08",
+      "name": "OU=DEPT08,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept09",
+      "name": "OU=DEPT09,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept10",
+      "name": "OU=DEPT10,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "ou:dept11",
+      "name": "OU=DEPT11,DC=LARGE,DC=EXAMPLE",
+      "type": "ou"
+    },
+    {
+      "id": "group:team00",
+      "name": "TEAM00",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept00"
+      }
+    },
+    {
+      "id": "group:team01",
+      "name": "TEAM01",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept01"
+      }
+    },
+    {
+      "id": "group:team02",
+      "name": "TEAM02",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept02"
+      }
+    },
+    {
+      "id": "group:team03",
+      "name": "TEAM03",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept03"
+      }
+    },
+    {
+      "id": "group:team04",
+      "name": "TEAM04",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept04"
+      }
+    },
+    {
+      "id": "group:team05",
+      "name": "TEAM05",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept05"
+      }
+    },
+    {
+      "id": "group:team06",
+      "name": "TEAM06",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept06"
+      }
+    },
+    {
+      "id": "group:team07",
+      "name": "TEAM07",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept07"
+      }
+    },
+    {
+      "id": "group:team08",
+      "name": "TEAM08",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept08"
+      }
+    },
+    {
+      "id": "group:team09",
+      "name": "TEAM09",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept09"
+      }
+    },
+    {
+      "id": "group:team10",
+      "name": "TEAM10",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept10"
+      }
+    },
+    {
+      "id": "group:team11",
+      "name": "TEAM11",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept11"
+      }
+    },
+    {
+      "id": "group:team12",
+      "name": "TEAM12",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept00"
+      }
+    },
+    {
+      "id": "group:team13",
+      "name": "TEAM13",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept01"
+      }
+    },
+    {
+      "id": "group:team14",
+      "name": "TEAM14",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept02"
+      }
+    },
+    {
+      "id": "group:team15",
+      "name": "TEAM15",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept03"
+      }
+    },
+    {
+      "id": "group:team16",
+      "name": "TEAM16",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept04"
+      }
+    },
+    {
+      "id": "group:team17",
+      "name": "TEAM17",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept05"
+      }
+    },
+    {
+      "id": "group:team18",
+      "name": "TEAM18",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept06"
+      }
+    },
+    {
+      "id": "group:team19",
+      "name": "TEAM19",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept07"
+      }
+    },
+    {
+      "id": "group:team20",
+      "name": "TEAM20",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept08"
+      }
+    },
+    {
+      "id": "group:team21",
+      "name": "TEAM21",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept09"
+      }
+    },
+    {
+      "id": "group:team22",
+      "name": "TEAM22",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept10"
+      }
+    },
+    {
+      "id": "group:team23",
+      "name": "TEAM23",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept11"
+      }
+    },
+    {
+      "id": "group:team24",
+      "name": "TEAM24",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept00"
+      }
+    },
+    {
+      "id": "group:team25",
+      "name": "TEAM25",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept01"
+      }
+    },
+    {
+      "id": "group:team26",
+      "name": "TEAM26",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept02"
+      }
+    },
+    {
+      "id": "group:team27",
+      "name": "TEAM27",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept03"
+      }
+    },
+    {
+      "id": "group:team28",
+      "name": "TEAM28",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept04"
+      }
+    },
+    {
+      "id": "group:team29",
+      "name": "TEAM29",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept05"
+      }
+    },
+    {
+      "id": "group:team30",
+      "name": "TEAM30",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept06"
+      }
+    },
+    {
+      "id": "group:team31",
+      "name": "TEAM31",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept07"
+      }
+    },
+    {
+      "id": "group:team32",
+      "name": "TEAM32",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept08"
+      }
+    },
+    {
+      "id": "group:team33",
+      "name": "TEAM33",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept09"
+      }
+    },
+    {
+      "id": "group:team34",
+      "name": "TEAM34",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept10"
+      }
+    },
+    {
+      "id": "group:team35",
+      "name": "TEAM35",
+      "type": "group",
+      "properties": {
+        "ou": "ou:dept11"
+      }
+    },
+    {
+      "id": "group:chain00",
+      "name": "CHAIN00",
+      "type": "group"
+    },
+    {
+      "id": "group:chain01",
+      "name": "CHAIN01",
+      "type": "group"
+    },
+    {
+      "id": "group:chain02",
+      "name": "CHAIN02",
+      "type": "group"
+    },
+    {
+      "id": "group:chain03",
+      "name": "CHAIN03",
+      "type": "group"
+    },
+    {
+      "id": "group:chain04",
+      "name": "CHAIN04",
+      "type": "group"
+    },
+    {
+      "id": "group:chain05",
+      "name": "CHAIN05",
+      "type": "group"
+    },
+    {
+      "id": "group:chain06",
+      "name": "CHAIN06",
+      "type": "group"
+    },
+    {
+      "id": "group:chain07",
+      "name": "CHAIN07",
+      "type": "group"
+    },
+    {
+      "id": "group:chain08",
+      "name": "CHAIN08",
+      "type": "group"
+    },
+    {
+      "id": "group:chain09",
+      "name": "CHAIN09",
+      "type": "group"
+    },
+    {
+      "id": "group:domain-admins",
+      "name": "DOMAIN ADMINS",
+      "type": "group",
+      "properties": {
+        "admin_count": 4
+      }
+    },
+    {
+      "id": "user:deepuser",
+      "name": "DEEPUSER",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:admin01",
+      "name": "ADMIN01",
+      "type": "user",
+      "properties": {
+        "admin_count": 1
+      }
+    },
+    {
+      "id": "user:user000",
+      "name": "USER000",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user001",
+      "name": "USER001",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user002",
+      "name": "USER002",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user003",
+      "name": "USER003",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user004",
+      "name": "USER004",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user005",
+      "name": "USER005",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user006",
+      "name": "USER006",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user007",
+      "name": "USER007",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user008",
+      "name": "USER008",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user009",
+      "name": "USER009",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user010",
+      "name": "USER010",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user011",
+      "name": "USER011",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user012",
+      "name": "USER012",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user013",
+      "name": "USER013",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user014",
+      "name": "USER014",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user015",
+      "name": "USER015",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user016",
+      "name": "USER016",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user017",
+      "name": "USER017",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user018",
+      "name": "USER018",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user019",
+      "name": "USER019",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user020",
+      "name": "USER020",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user021",
+      "name": "USER021",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user022",
+      "name": "USER022",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user023",
+      "name": "USER023",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user024",
+      "name": "USER024",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user025",
+      "name": "USER025",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user026",
+      "name": "USER026",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user027",
+      "name": "USER027",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user028",
+      "name": "USER028",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user029",
+      "name": "USER029",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user030",
+      "name": "USER030",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user031",
+      "name": "USER031",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user032",
+      "name": "USER032",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user033",
+      "name": "USER033",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user034",
+      "name": "USER034",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user035",
+      "name": "USER035",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user036",
+      "name": "USER036",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user037",
+      "name": "USER037",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user038",
+      "name": "USER038",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user039",
+      "name": "USER039",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user040",
+      "name": "USER040",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user041",
+      "name": "USER041",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user042",
+      "name": "USER042",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user043",
+      "name": "USER043",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user044",
+      "name": "USER044",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user045",
+      "name": "USER045",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user046",
+      "name": "USER046",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user047",
+      "name": "USER047",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user048",
+      "name": "USER048",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user049",
+      "name": "USER049",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user050",
+      "name": "USER050",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user051",
+      "name": "USER051",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user052",
+      "name": "USER052",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user053",
+      "name": "USER053",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user054",
+      "name": "USER054",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user055",
+      "name": "USER055",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user056",
+      "name": "USER056",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user057",
+      "name": "USER057",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user058",
+      "name": "USER058",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "user:user059",
+      "name": "USER059",
+      "type": "user",
+      "properties": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "computer:pc000",
+      "name": "PC000.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": true
+      }
+    },
+    {
+      "id": "computer:pc001",
+      "name": "PC001.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc002",
+      "name": "PC002.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc003",
+      "name": "PC003.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc004",
+      "name": "PC004.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc005",
+      "name": "PC005.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc006",
+      "name": "PC006.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc007",
+      "name": "PC007.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc008",
+      "name": "PC008.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc009",
+      "name": "PC009.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc010",
+      "name": "PC010.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc011",
+      "name": "PC011.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc012",
+      "name": "PC012.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc013",
+      "name": "PC013.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc014",
+      "name": "PC014.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc015",
+      "name": "PC015.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc016",
+      "name": "PC016.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc017",
+      "name": "PC017.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc018",
+      "name": "PC018.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc019",
+      "name": "PC019.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc020",
+      "name": "PC020.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc021",
+      "name": "PC021.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc022",
+      "name": "PC022.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc023",
+      "name": "PC023.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc024",
+      "name": "PC024.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc025",
+      "name": "PC025.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc026",
+      "name": "PC026.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc027",
+      "name": "PC027.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc028",
+      "name": "PC028.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc029",
+      "name": "PC029.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc030",
+      "name": "PC030.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc031",
+      "name": "PC031.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc032",
+      "name": "PC032.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc033",
+      "name": "PC033.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc034",
+      "name": "PC034.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc035",
+      "name": "PC035.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc036",
+      "name": "PC036.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc037",
+      "name": "PC037.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc038",
+      "name": "PC038.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc039",
+      "name": "PC039.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc040",
+      "name": "PC040.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc041",
+      "name": "PC041.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc042",
+      "name": "PC042.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc043",
+      "name": "PC043.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc044",
+      "name": "PC044.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc045",
+      "name": "PC045.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc046",
+      "name": "PC046.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc047",
+      "name": "PC047.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc048",
+      "name": "PC048.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc049",
+      "name": "PC049.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc050",
+      "name": "PC050.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc051",
+      "name": "PC051.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc052",
+      "name": "PC052.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc053",
+      "name": "PC053.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc054",
+      "name": "PC054.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc055",
+      "name": "PC055.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc056",
+      "name": "PC056.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc057",
+      "name": "PC057.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc058",
+      "name": "PC058.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc059",
+      "name": "PC059.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc060",
+      "name": "PC060.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc061",
+      "name": "PC061.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc062",
+      "name": "PC062.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc063",
+      "name": "PC063.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc064",
+      "name": "PC064.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc065",
+      "name": "PC065.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc066",
+      "name": "PC066.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc067",
+      "name": "PC067.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc068",
+      "name": "PC068.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc069",
+      "name": "PC069.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc070",
+      "name": "PC070.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc071",
+      "name": "PC071.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc072",
+      "name": "PC072.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc073",
+      "name": "PC073.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc074",
+      "name": "PC074.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc075",
+      "name": "PC075.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc076",
+      "name": "PC076.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc077",
+      "name": "PC077.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc078",
+      "name": "PC078.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc079",
+      "name": "PC079.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc080",
+      "name": "PC080.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc081",
+      "name": "PC081.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc082",
+      "name": "PC082.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc083",
+      "name": "PC083.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc084",
+      "name": "PC084.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc085",
+      "name": "PC085.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc086",
+      "name": "PC086.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc087",
+      "name": "PC087.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc088",
+      "name": "PC088.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept04",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc089",
+      "name": "PC089.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept05",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc090",
+      "name": "PC090.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept06",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc091",
+      "name": "PC091.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept07",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc092",
+      "name": "PC092.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept08",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc093",
+      "name": "PC093.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept09",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc094",
+      "name": "PC094.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept10",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc095",
+      "name": "PC095.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept11",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc096",
+      "name": "PC096.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept00",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc097",
+      "name": "PC097.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept01",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc098",
+      "name": "PC098.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept02",
+        "trusted": false
+      }
+    },
+    {
+      "id": "computer:pc099",
+      "name": "PC099.LARGE.EXAMPLE",
+      "type": "computer",
+      "properties": {
+        "ou": "ou:dept03",
+        "trusted": false
+      }
+    },
+    {
+      "id": "gpo:baseline0",
+      "name": "Baseline 0",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline1",
+      "name": "Baseline 1",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline2",
+      "name": "Baseline 2",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline3",
+      "name": "Baseline 3",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline4",
+      "name": "Baseline 4",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline5",
+      "name": "Baseline 5",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline6",
+      "name": "Baseline 6",
+      "type": "gpo"
+    },
+    {
+      "id": "gpo:baseline7",
+      "name": "Baseline 7",
+      "type": "gpo"
+    }
+  ],
+  "relations": [
+    {
+      "source": "group:chain00",
+      "relation": "MemberOf",
+      "target": "group:chain01"
+    },
+    {
+      "source": "group:chain01",
+      "relation": "MemberOf",
+      "target": "group:chain02"
+    },
+    {
+      "source": "group:chain02",
+      "relation": "MemberOf",
+      "target": "group:chain03"
+    },
+    {
+      "source": "group:chain03",
+      "relation": "MemberOf",
+      "target": "group:chain04"
+    },
+    {
+      "source": "group:chain04",
+      "relation": "MemberOf",
+      "target": "group:chain05"
+    },
+    {
+      "source": "group:chain05",
+      "relation": "MemberOf",
+      "target": "group:chain06"
+    },
+    {
+      "source": "group:chain06",
+      "relation": "MemberOf",
+      "target": "group:chain07"
+    },
+    {
+      "source": "group:chain07",
+      "relation": "MemberOf",
+      "target": "group:chain08"
+    },
+    {
+      "source": "group:chain08",
+      "relation": "MemberOf",
+      "target": "group:chain09"
+    },
+    {
+      "source": "group:chain09",
+      "relation": "MemberOf",
+      "target": "group:domain-admins"
+    },
+    {
+      "source": "user:deepuser",
+      "relation": "MemberOf",
+      "target": "group:chain00"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "MemberOf",
+      "target": "group:domain-admins"
+    },
+    {
+      "source": "user:user000",
+      "relation": "MemberOf",
+      "target": "group:team00"
+    },
+    {
+      "source": "user:user000",
+      "relation": "GenericWrite",
+      "target": "computer:pc000"
+    },
+    {
+      "source": "user:user001",
+      "relation": "MemberOf",
+      "target": "group:team01"
+    },
+    {
+      "source": "user:user002",
+      "relation": "MemberOf",
+      "target": "group:team02"
+    },
+    {
+      "source": "user:user003",
+      "relation": "MemberOf",
+      "target": "group:team03"
+    },
+    {
+      "source": "user:user004",
+      "relation": "MemberOf",
+      "target": "group:team04"
+    },
+    {
+      "source": "user:user005",
+      "relation": "MemberOf",
+      "target": "group:team05"
+    },
+    {
+      "source": "user:user006",
+      "relation": "MemberOf",
+      "target": "group:team06"
+    },
+    {
+      "source": "user:user006",
+      "relation": "GenericWrite",
+      "target": "computer:pc006"
+    },
+    {
+      "source": "user:user007",
+      "relation": "MemberOf",
+      "target": "group:team07"
+    },
+    {
+      "source": "user:user008",
+      "relation": "MemberOf",
+      "target": "group:team08"
+    },
+    {
+      "source": "user:user009",
+      "relation": "MemberOf",
+      "target": "group:team09"
+    },
+    {
+      "source": "user:user010",
+      "relation": "MemberOf",
+      "target": "group:team10"
+    },
+    {
+      "source": "user:user011",
+      "relation": "MemberOf",
+      "target": "group:team11"
+    },
+    {
+      "source": "user:user012",
+      "relation": "MemberOf",
+      "target": "group:team12"
+    },
+    {
+      "source": "user:user012",
+      "relation": "GenericWrite",
+      "target": "computer:pc012"
+    },
+    {
+      "source": "user:user013",
+      "relation": "MemberOf",
+      "target": "group:team13"
+    },
+    {
+      "source": "user:user014",
+      "relation": "MemberOf",
+      "target": "group:team14"
+    },
+    {
+      "source": "user:user015",
+      "relation": "MemberOf",
+      "target": "group:team15"
+    },
+    {
+      "source": "user:user016",
+      "relation": "MemberOf",
+      "target": "group:team16"
+    },
+    {
+      "source": "user:user017",
+      "relation": "MemberOf",
+      "target": "group:team17"
+    },
+    {
+      "source": "user:user018",
+      "relation": "MemberOf",
+      "target": "group:team18"
+    },
+    {
+      "source": "user:user018",
+      "relation": "GenericWrite",
+      "target": "computer:pc018"
+    },
+    {
+      "source": "user:user019",
+      "relation": "MemberOf",
+      "target": "group:team19"
+    },
+    {
+      "source": "user:user020",
+      "relation": "MemberOf",
+      "target": "group:team20"
+    },
+    {
+      "source": "user:user021",
+      "relation": "MemberOf",
+      "target": "group:team21"
+    },
+    {
+      "source": "user:user022",
+      "relation": "MemberOf",
+      "target": "group:team22"
+    },
+    {
+      "source": "user:user023",
+      "relation": "MemberOf",
+      "target": "group:team23"
+    },
+    {
+      "source": "user:user024",
+      "relation": "MemberOf",
+      "target": "group:team24"
+    },
+    {
+      "source": "user:user024",
+      "relation": "GenericWrite",
+      "target": "computer:pc024"
+    },
+    {
+      "source": "user:user025",
+      "relation": "MemberOf",
+      "target": "group:team25"
+    },
+    {
+      "source": "user:user026",
+      "relation": "MemberOf",
+      "target": "group:team26"
+    },
+    {
+      "source": "user:user027",
+      "relation": "MemberOf",
+      "target": "group:team27"
+    },
+    {
+      "source": "user:user028",
+      "relation": "MemberOf",
+      "target": "group:team28"
+    },
+    {
+      "source": "user:user029",
+      "relation": "MemberOf",
+      "target": "group:team29"
+    },
+    {
+      "source": "user:user030",
+      "relation": "MemberOf",
+      "target": "group:team30"
+    },
+    {
+      "source": "user:user030",
+      "relation": "GenericWrite",
+      "target": "computer:pc030"
+    },
+    {
+      "source": "user:user031",
+      "relation": "MemberOf",
+      "target": "group:team31"
+    },
+    {
+      "source": "user:user032",
+      "relation": "MemberOf",
+      "target": "group:team32"
+    },
+    {
+      "source": "user:user033",
+      "relation": "MemberOf",
+      "target": "group:team33"
+    },
+    {
+      "source": "user:user034",
+      "relation": "MemberOf",
+      "target": "group:team34"
+    },
+    {
+      "source": "user:user035",
+      "relation": "MemberOf",
+      "target": "group:team35"
+    },
+    {
+      "source": "user:user036",
+      "relation": "MemberOf",
+      "target": "group:team00"
+    },
+    {
+      "source": "user:user036",
+      "relation": "GenericWrite",
+      "target": "computer:pc036"
+    },
+    {
+      "source": "user:user037",
+      "relation": "MemberOf",
+      "target": "group:team01"
+    },
+    {
+      "source": "user:user038",
+      "relation": "MemberOf",
+      "target": "group:team02"
+    },
+    {
+      "source": "user:user039",
+      "relation": "MemberOf",
+      "target": "group:team03"
+    },
+    {
+      "source": "user:user040",
+      "relation": "MemberOf",
+      "target": "group:team04"
+    },
+    {
+      "source": "user:user041",
+      "relation": "MemberOf",
+      "target": "group:team05"
+    },
+    {
+      "source": "user:user042",
+      "relation": "MemberOf",
+      "target": "group:team06"
+    },
+    {
+      "source": "user:user042",
+      "relation": "GenericWrite",
+      "target": "computer:pc042"
+    },
+    {
+      "source": "user:user043",
+      "relation": "MemberOf",
+      "target": "group:team07"
+    },
+    {
+      "source": "user:user044",
+      "relation": "MemberOf",
+      "target": "group:team08"
+    },
+    {
+      "source": "user:user045",
+      "relation": "MemberOf",
+      "target": "group:team09"
+    },
+    {
+      "source": "user:user046",
+      "relation": "MemberOf",
+      "target": "group:team10"
+    },
+    {
+      "source": "user:user047",
+      "relation": "MemberOf",
+      "target": "group:team11"
+    },
+    {
+      "source": "user:user048",
+      "relation": "MemberOf",
+      "target": "group:team12"
+    },
+    {
+      "source": "user:user048",
+      "relation": "GenericWrite",
+      "target": "computer:pc048"
+    },
+    {
+      "source": "user:user049",
+      "relation": "MemberOf",
+      "target": "group:team13"
+    },
+    {
+      "source": "user:user050",
+      "relation": "MemberOf",
+      "target": "group:team14"
+    },
+    {
+      "source": "user:user051",
+      "relation": "MemberOf",
+      "target": "group:team15"
+    },
+    {
+      "source": "user:user052",
+      "relation": "MemberOf",
+      "target": "group:team16"
+    },
+    {
+      "source": "user:user053",
+      "relation": "MemberOf",
+      "target": "group:team17"
+    },
+    {
+      "source": "user:user054",
+      "relation": "MemberOf",
+      "target": "group:team18"
+    },
+    {
+      "source": "user:user054",
+      "relation": "GenericWrite",
+      "target": "computer:pc054"
+    },
+    {
+      "source": "user:user055",
+      "relation": "MemberOf",
+      "target": "group:team19"
+    },
+    {
+      "source": "user:user056",
+      "relation": "MemberOf",
+      "target": "group:team20"
+    },
+    {
+      "source": "user:user057",
+      "relation": "MemberOf",
+      "target": "group:team21"
+    },
+    {
+      "source": "user:user058",
+      "relation": "MemberOf",
+      "target": "group:team22"
+    },
+    {
+      "source": "user:user059",
+      "relation": "MemberOf",
+      "target": "group:team23"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc000"
+    },
+    {
+      "source": "user:user000",
+      "relation": "CanRDP",
+      "target": "computer:pc000"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc010"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc020"
+    },
+    {
+      "source": "user:user025",
+      "relation": "CanRDP",
+      "target": "computer:pc025"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc030"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc040"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc050"
+    },
+    {
+      "source": "user:user050",
+      "relation": "CanRDP",
+      "target": "computer:pc050"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc060"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc070"
+    },
+    {
+      "source": "user:user015",
+      "relation": "CanRDP",
+      "target": "computer:pc075"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc080"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "AdminTo",
+      "target": "computer:pc090"
+    },
+    {
+      "source": "user:admin01",
+      "relation": "HasSession",
+      "target": "computer:pc005"
+    },
+    {
+      "source": "gpo:baseline0",
+      "relation": "GPLink",
+      "target": "ou:dept00"
+    },
+    {
+      "source": "gpo:baseline1",
+      "relation": "GPLink",
+      "target": "ou:dept01"
+    },
+    {
+      "source": "gpo:baseline2",
+      "relation": "GPLink",
+      "target": "ou:dept02"
+    },
+    {
+      "source": "gpo:baseline3",
+      "relation": "GPLink",
+      "target": "ou:dept03"
+    },
+    {
+      "source": "gpo:baseline4",
+      "relation": "GPLink",
+      "target": "ou:dept04"
+    },
+    {
+      "source": "gpo:baseline5",
+      "relation": "GPLink",
+      "target": "ou:dept05"
+    },
+    {
+      "source": "gpo:baseline6",
+      "relation": "GPLink",
+      "target": "ou:dept06"
+    },
+    {
+      "source": "gpo:baseline7",
+      "relation": "GPLink",
+      "target": "ou:dept07"
+    }
+  ]
+}

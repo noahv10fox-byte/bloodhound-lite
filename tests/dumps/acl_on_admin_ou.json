@@ -1,0 +1,104 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {
+      "id": "ou:admins",
+      "name": "OU=ADMINS,DC=CORP,DC=LOCAL",
+      "type": "ou",
+      "properties": {"dn": "OU=ADMINS,DC=CORP,DC=LOCAL"}
+    },
+    {
+      "id": "group:domain-admins",
+      "name": "DOMAIN ADMINS",
+      "type": "group",
+      "properties": {"admin_count": 2, "ou": "ou:admins"}
+    },
+    {
+      "id": "group:server-admins",
+      "name": "SERVER ADMINS",
+      "type": "group",
+      "properties": {"ou": "ou:admins"}
+    },
+    {
+      "id": "group:helpdesk",
+      "name": "HELPDESK",
+      "type": "group"
+    },
+    {
+      "id": "user:helpdesk1",
+      "name": "HELPDESK1",
+      "type": "user",
+      "properties": {"display_name": "Helpdesk technician", "enabled": true},
+      "relations": [{"relation": "MemberOf", "target": "group:helpdesk"}]
+    },
+    {
+      "id": "user:dave",
+      "name": "DAVE",
+      "type": "user",
+      "properties": {
+        "enabled": true,
+        "password_never_expires": true,
+        "spn": ["MSSQLSvc/sql01.corp.local:1433"]
+      }
+    },
+    {
+      "id": "user:web",
+      "name": "WEB.ADMIN",
+      "type": "user",
+      "properties": {"enabled": true, "unconstrained_delegation": true}
+    },
+    {
+      "id": "user:svc-backup",
+      "name": "SVC-BACKUP",
+      "type": "user",
+      "properties": {
+        "enabled": true,
+        "preauth_required": false,
+        "spn": ["backup/CORP.LOCAL"]
+      }
+    },
+    {
+      "id": "user:da",
+      "name": "DA.ADMIN",
+      "type": "user",
+      "properties": {"admin_count": 1},
+      "relations": [{"relation": "MemberOf", "target": "group:domain-admins"}]
+    },
+    {
+      "id": "computer:sql01",
+      "name": "SQL01.CORP.LOCAL",
+      "type": "computer"
+    },
+    {
+      "id": "computer:ws01",
+      "name": "WS01.CORP.LOCAL",
+      "type": "computer"
+    },
+    {
+      "id": "computer:ws02",
+      "name": "WS02.CORP.LOCAL",
+      "type": "computer"
+    },
+    {
+      "id": "computer:dc01",
+      "name": "DC01.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"is_dc": true}
+    },
+    {
+      "id": "domain:corp",
+      "name": "CORP.LOCAL",
+      "type": "domain"
+    }
+  ],
+  "relations": [
+    {"source": "user:helpdesk1", "relation": "GenericAll", "target": "ou:admins"},
+    {"source": "user:svc-backup", "relation": "AllowedToDelegate", "target": "computer:dc01"},
+    {"source": "user:da", "relation": "HasSession", "target": "computer:ws01"},
+    {"source": "user:dave", "relation": "AdminTo", "target": "computer:sql01"},
+    {"source": "user:dave", "relation": "AdminTo", "target": "computer:ws01"},
+    {"source": "user:dave", "relation": "AdminTo", "target": "computer:ws02"}
+  ]
+}

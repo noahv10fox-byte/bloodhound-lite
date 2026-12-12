@@ -1,0 +1,27 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CLEAN.EXAMPLE",
+  "objects": [
+    {
+      "id": "user:carol",
+      "name": "CAROL",
+      "type": "user",
+      "properties": {"enabled": true}
+    },
+    {
+      "id": "group:developers",
+      "name": "DEVELOPERS",
+      "type": "group"
+    },
+    {
+      "id": "computer:ws10",
+      "name": "WS10.CLEAN.EXAMPLE",
+      "type": "computer"
+    }
+  ],
+  "relations": [
+    {"source": "user:carol", "relation": "MemberOf", "target": "group:developers"},
+    {"source": "user:carol", "relation": "AdminTo", "target": "computer:ws10"}
+  ]
+}

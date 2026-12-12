@@ -1,0 +1,13 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {"id": "user:alice", "name": "ALICE", "type": "user"},
+    {"id": "group:tier1", "name": "TIER1", "type": "group"}
+  ],
+  "relations": [
+    {"source": "user:alice", "relation": "MemberOf", "target": "group:tier1"},
+    {"source": "group:tier1", "relation": "MemberOf", "target": "group:missing-owners"}
+  ]
+}
