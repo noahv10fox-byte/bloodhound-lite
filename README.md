@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.1.0
+bloodhound-lite 0.2.0
 ```
 
 Python 3.10 or newer.
@@ -461,6 +461,22 @@ Conversion rules:
   from a search.
 - One thread, no cache. A dump of a few thousand objects is fast; a full
   enterprise dump of a million objects is not what this tool is for.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success (load, or a command with no findings and no path). |
+| 1 | Findings reported, or at least one attack path found. |
+| 2 | Unreadable dump, invalid JSON, empty dump, invalid graph, or bad argument. |
+
+## Publishing a version
+
+1. Update the version in `pyproject.toml`, `src/bloodhound_lite/__init__.py`,
+   `README.md` and `CHANGELOG.md`.
+2. Commit and push to `main`.
+3. Create and push a tag `vX.Y.Z`. The `Release` workflow builds the wheel and
+   sdist and attaches them to a GitHub release.
 
 ## Development
 

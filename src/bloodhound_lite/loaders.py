@@ -216,6 +216,9 @@ def load_bloodhound(data: dict[str, Any]) -> Graph:
             for spn in obj.list_prop("spn"):
                 spn_to_id.setdefault(spn.strip().lower(), identifier)
 
+    if not graph.objects:
+        raise GraphError("Empty dump: contains no objects (no users, groups or computers)")
+
     pending: list[tuple[str, str, str]] = []
     for _key, item, identifier in raw_items:
         for member in _list_field(item, "Members", identifier):

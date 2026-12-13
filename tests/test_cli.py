@@ -284,7 +284,7 @@ def test_version() -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.2.0"
 
 
 def test_module_entry_point() -> None:
@@ -311,3 +311,10 @@ def test_module_entry_point_propagates_exit_codes() -> None:
     )
     assert completed.returncode == 1
     assert "nested_groups" in completed.stdout
+
+
+def test_empty_dump_exits_two(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["load", str(DUMPS / "no_users.json")]) == 2
+    err = capsys.readouterr().err
+    assert "Empty dump" in err
+    assert "Traceback" not in err
