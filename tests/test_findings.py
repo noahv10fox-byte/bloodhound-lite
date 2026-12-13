@@ -478,3 +478,11 @@ def test_report_without_findings_does_not_block() -> None:
 def test_rbcd_finding_from_dump() -> None:
     graph = load_dump(DUMPS / "rbcd.json")
     assert triples(graph) == [("rbcd", "high", ("user:attacker", "computer:dc01"))]
+
+
+def test_circular_group_findings() -> None:
+    graph = load_dump(DUMPS / "circular_groups.json")
+    assert triples(graph) == [
+        ("circular_groups", "medium", ("group:a",)),
+        ("circular_groups", "medium", ("group:b",)),
+    ]

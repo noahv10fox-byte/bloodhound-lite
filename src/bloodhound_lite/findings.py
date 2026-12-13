@@ -32,6 +32,7 @@ CATEGORY_STALE_ADMIN = "stale_admin_password"
 CATEGORY_PROTOCOL_DELEGATION = "protocol_delegation"
 CATEGORY_ADMINCOUNT_ANOMALY = "admincount_anomaly"
 CATEGORY_RBCD = "rbcd"
+CATEGORY_CIRCULAR_GROUPS = "circular_groups"
 
 CATEGORIES: tuple[str, ...] = (
     CATEGORY_NESTED_GROUPS,
@@ -45,6 +46,7 @@ CATEGORIES: tuple[str, ...] = (
     CATEGORY_PROTOCOL_DELEGATION,
     CATEGORY_ADMINCOUNT_ANOMALY,
     CATEGORY_RBCD,
+    CATEGORY_CIRCULAR_GROUPS,
 )
 
 SEVERITIES: tuple[str, ...] = ("critical", "high", "medium", "low")
@@ -126,6 +128,7 @@ def collect_findings(graph: Graph) -> FindingsReport:
     findings.extend(_protocol_delegation_findings(graph))
     findings.extend(_admincount_anomaly_findings(graph))
     findings.extend(_rbcd_findings(graph))
+    findings.extend(_circular_group_findings(graph))
     findings.sort(
         key=lambda item: (-SEVERITY_RANK.get(item.severity, 0), item.category, item.title)
     )
@@ -466,3 +469,42 @@ def _rbcd_findings(graph: Graph) -> list[Finding]:
             )
         )
     return findings
+
+
+def _circular_group_findings(graph: Graph) -> list[Finding]:
+    """Groups that are members of themselves through a MemberOf cycle."""
+    findings: list[Finding] = []
+    for group in graph.by_type(GROUP):
+        if not _group_in_cycle(graph, group.id):
+            continue
+        findings.append(
+            Finding(
+                category=CATEGORY_CIRCULAR_GROUPS,
+                severity="medium",
+                title=f"{group.name} is part of a circular group membership",
+                detail=(
+                    f"{group.name} reaches itself through a cycle of MemberOf edges. "
+                    "Nested membership never terminates for this group, so every member "
+                    "inherits its privileges indefinitely."
+                ),
+                objects=(group.id,),
+            )
+        )
+    return findings
+
+
+def _group_in_cycle(graph: Graph, start_id: str) -> bool:
+    """True when start_id can reach itself through MemberOf edges."""
+    seen = {start_id}
+    queue: deque[str] = deque([start_id])
+    while queue:
+        current = queue.popleft()
+        for edge in graph.outgoing(current):
+            if edge.relation != MEMBER_OF:
+                continue
+            if edge.target == start_id:
+                return True
+            if edge.target not in seen:
+                seen.add(edge.target)
+                queue.append(edge.target)
+    return False

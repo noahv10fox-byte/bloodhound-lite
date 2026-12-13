@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0] - 2026-12-13
+
+### Added
+
+- `circular_groups` finding for groups that reach themselves through a `MemberOf` cycle.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

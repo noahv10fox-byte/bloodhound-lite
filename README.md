@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.3.0
+bloodhound-lite 0.4.0
 ```
 
 Python 3.10 or newer.
@@ -243,6 +243,7 @@ complete output for `findings --format json tests/dumps/nested_groups.json`:
 | `protocol_delegation` | A computer trusted for protocol transition delegation (`trusted_to_auth_for_delegation`) | `critical` for a domain controller, `high` for any other computer | `delegation_and_admincount.json` |
 | `admincount_anomaly` | A user with `admin_count` above 0 that is not a member of any privileged group, directly or through nesting | `medium` | `delegation_and_admincount.json` |
 | `rbcd` | An `AllowedToAct` right that lets one account authenticate as any user to a target computer (resource-based constrained delegation) | `high` when the target is tier-0 or a domain controller, `medium` otherwise | `rbcd.json` |
+| `circular_groups` | A group that reaches itself through a cycle of `MemberOf` edges | `medium` | `circular_groups.json` |
 
 Two rules keep the output short:
 

@@ -1,0 +1,12 @@
+{
+  "format": "bloodhound-lite",
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {"id": "group:a", "name": "GROUP A", "type": "group"},
+    {"id": "group:b", "name": "GROUP B", "type": "group"}
+  ],
+  "relations": [
+    {"source": "group:a", "relation": "MemberOf", "target": "group:b"},
+    {"source": "group:b", "relation": "MemberOf", "target": "group:a"}
+  ]
+}
