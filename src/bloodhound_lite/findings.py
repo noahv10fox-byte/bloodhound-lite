@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from bloodhound_lite.model import (
     ADMIN_TO,
+    ALLOWED_TO_ACT,
     ALLOWED_TO_DELEGATE,
     COMPUTER,
     DANGEROUS_ACLS,
@@ -30,6 +31,7 @@ CATEGORY_ADMIN_SESSION = "admin_session_untrusted"
 CATEGORY_STALE_ADMIN = "stale_admin_password"
 CATEGORY_PROTOCOL_DELEGATION = "protocol_delegation"
 CATEGORY_ADMINCOUNT_ANOMALY = "admincount_anomaly"
+CATEGORY_RBCD = "rbcd"
 
 CATEGORIES: tuple[str, ...] = (
     CATEGORY_NESTED_GROUPS,
@@ -42,6 +44,7 @@ CATEGORIES: tuple[str, ...] = (
     CATEGORY_STALE_ADMIN,
     CATEGORY_PROTOCOL_DELEGATION,
     CATEGORY_ADMINCOUNT_ANOMALY,
+    CATEGORY_RBCD,
 )
 
 SEVERITIES: tuple[str, ...] = ("critical", "high", "medium", "low")
@@ -122,6 +125,7 @@ def collect_findings(graph: Graph) -> FindingsReport:
     findings.extend(_stale_admin_findings(graph))
     findings.extend(_protocol_delegation_findings(graph))
     findings.extend(_admincount_anomaly_findings(graph))
+    findings.extend(_rbcd_findings(graph))
     findings.sort(
         key=lambda item: (-SEVERITY_RANK.get(item.severity, 0), item.category, item.title)
     )
@@ -426,6 +430,39 @@ def _stale_admin_findings(graph: Graph) -> list[Finding]:
                 ),
                 objects=(user.id, *sorted(computers)),
                 extra={"computers": str(len(computers))},
+            )
+        )
+    return findings
+
+
+def _rbcd_findings(graph: Graph) -> list[Finding]:
+    findings: list[Finding] = []
+    for edge in graph.edges:
+        if edge.relation != ALLOWED_TO_ACT:
+            continue
+        source = graph.objects.get(edge.source)
+        target = graph.objects.get(edge.target)
+        if source is None or target is None or source.id == target.id:
+            continue
+        severity = (
+            "high"
+            if graph.is_tier0(target.id) or graph.is_domain_controller(target.id)
+            else "medium"
+        )
+        findings.append(
+            Finding(
+                category=CATEGORY_RBCD,
+                severity=severity,
+                title=(
+                    f"{source.name} can act on behalf of {target.name} "
+                    "(resource-based constrained delegation)"
+                ),
+                detail=(
+                    f"{source.name} holds an AllowedToAct right over {target.name}. "
+                    "It can authenticate to that computer as any user, so control of "
+                    "this account is enough to impersonate a privileged user on the target."
+                ),
+                objects=(source.id, target.id),
             )
         )
     return findings

@@ -1,0 +1,22 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {
+      "id": "user:attacker",
+      "name": "ATTACKER",
+      "type": "user",
+      "properties": {"enabled": true}
+    },
+    {
+      "id": "computer:dc01",
+      "name": "DC01.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"is_dc": true}
+    }
+  ],
+  "relations": [
+    {"source": "user:attacker", "relation": "AllowedToAct", "target": "computer:dc01"}
+  ]
+}

@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.2.0
+bloodhound-lite 0.3.0
 ```
 
 Python 3.10 or newer.
@@ -242,6 +242,7 @@ complete output for `findings --format json tests/dumps/nested_groups.json`:
 | `stale_admin_password` | A user whose password never expires and that is local administrator on 3 or more computers (directly or through a group) | `high` | `acl_on_admin_ou.json` |
 | `protocol_delegation` | A computer trusted for protocol transition delegation (`trusted_to_auth_for_delegation`) | `critical` for a domain controller, `high` for any other computer | `delegation_and_admincount.json` |
 | `admincount_anomaly` | A user with `admin_count` above 0 that is not a member of any privileged group, directly or through nesting | `medium` | `delegation_and_admincount.json` |
+| `rbcd` | An `AllowedToAct` right that lets one account authenticate as any user to a target computer (resource-based constrained delegation) | `high` when the target is tier-0 or a domain controller, `medium` otherwise | `rbcd.json` |
 
 Two rules keep the output short:
 
@@ -441,10 +442,12 @@ Conversion rules:
   a partial dump shows fewer paths. In native dumps a dangling reference is an
   error; in BloodHound dumps it is a warning.
 - Not modelled: forest and external trusts, SID history, ADCS and certificate
-  templates, RBCD details, shadow credentials, gMSA passwords, LAPS reading,
+  templates, shadow credentials, gMSA passwords, LAPS reading,
   the full object lifecycle (`Contains` is only used for OU inheritance), logon
   hours or GPO content. `ReadLAPSPassword` and `AllExtendedRights` are walkable
   hops, not findings.
+  The `rbcd` finding reports `AllowedToAct` edges; it does not compute the full
+  S4U2Self/S4U2Proxy chain or the service account that performs the delegation.
 - Sessions and delegation come from the attributes in the dump. A session that
   ended an hour ago and a delegation right that was never used look the same
   here.

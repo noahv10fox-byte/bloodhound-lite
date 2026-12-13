@@ -473,3 +473,8 @@ def test_report_without_findings_does_not_block() -> None:
     report = FindingsReport(findings=())
     assert report.blocking is False
     assert report.findings == ()
+
+
+def test_rbcd_finding_from_dump() -> None:
+    graph = load_dump(DUMPS / "rbcd.json")
+    assert triples(graph) == [("rbcd", "high", ("user:attacker", "computer:dc01"))]

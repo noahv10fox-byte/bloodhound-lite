@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- `rbcd` finding for `AllowedToAct` (resource-based constrained delegation) edges.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
