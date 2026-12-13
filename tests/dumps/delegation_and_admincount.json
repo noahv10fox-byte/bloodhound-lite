@@ -1,0 +1,35 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {
+      "id": "computer:dc02",
+      "name": "DC02.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"is_dc": true, "trusted_to_auth_for_delegation": true}
+    },
+    {
+      "id": "computer:jump01",
+      "name": "JUMP01.CORP.LOCAL",
+      "type": "computer",
+      "properties": {"trusted_to_auth_for_delegation": true}
+    },
+    {
+      "id": "user:legacy",
+      "name": "LEGACY.ADMIN",
+      "type": "user",
+      "properties": {"admin_count": 1, "enabled": true}
+    },
+    {
+      "id": "user:plain",
+      "name": "PLAIN",
+      "type": "user",
+      "properties": {"enabled": true}
+    },
+    {"id": "group:helpdesk", "name": "HELPDESK", "type": "group"}
+  ],
+  "relations": [
+    {"source": "user:plain", "relation": "MemberOf", "target": "group:helpdesk"}
+  ]
+}

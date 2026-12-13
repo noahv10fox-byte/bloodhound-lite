@@ -10,7 +10,7 @@ from bloodhound_lite import __version__
 from bloodhound_lite.findings import collect_findings
 from bloodhound_lite.loaders import load_dump
 from bloodhound_lite.model import BloodhoundLiteError, DumpError, Graph, GraphError
-from bloodhound_lite.paths import DEFAULT_MAX_DEPTH, search_paths
+from bloodhound_lite.paths import DEFAULT_LIMIT, DEFAULT_MAX_DEPTH, parse_targets, search_paths
 from bloodhound_lite.render import render_findings, render_load, render_paths
 
 FORMATS = ("text", "json")
@@ -43,6 +43,25 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_MAX_DEPTH,
         help=f"Maximum number of hops (default {DEFAULT_MAX_DEPTH})",
+    )
+    paths.add_argument(
+        "--limit",
+        dest="limit",
+        type=int,
+        default=DEFAULT_LIMIT,
+        help=f"Maximum shortest paths printed per target (default {DEFAULT_LIMIT})",
+    )
+    paths.add_argument(
+        "--avoid",
+        dest="avoid",
+        default="",
+        help="Objects to exclude from the search, comma separated (id or name)",
+    )
+    paths.add_argument(
+        "--explain-edges",
+        dest="explain_edges",
+        action="store_true",
+        help="Print the ACE or membership behind every hop",
     )
     paths.add_argument("--format", choices=FORMATS, default="text", help="Output format")
 
@@ -89,8 +108,19 @@ def _run_paths(graph: Graph, args: argparse.Namespace) -> int:
     if args.max_depth < 1:
         print("bloodhound-lite: error: --max-depth must be 1 or more", file=sys.stderr)
         return 2
-    search = search_paths(graph, args.source, args.targets, args.max_depth)
-    print(render_paths(search, args.format))
+    if args.limit < 1:
+        print("bloodhound-lite: error: --limit must be 1 or more", file=sys.stderr)
+        return 2
+    avoid = parse_targets(args.avoid) if args.avoid.strip() else []
+    search = search_paths(
+        graph,
+        args.source,
+        args.targets,
+        args.max_depth,
+        limit=args.limit,
+        avoid=avoid,
+    )
+    print(render_paths(search, args.format, explain_edges=args.explain_edges))
     return 1 if search.found else 0
 
 

@@ -82,6 +82,101 @@ def test_findings_of_the_bloodhound_export() -> None:
     ]
 
 
+def test_protocol_delegation_and_admincount_findings() -> None:
+    graph = load_dump(DUMPS / "delegation_and_admincount.json")
+    assert triples(graph) == [
+        ("protocol_delegation", "critical", ("computer:dc02",)),
+        ("protocol_delegation", "high", ("computer:jump01",)),
+        ("admincount_anomaly", "medium", ("user:legacy",)),
+    ]
+
+
+def test_protocol_delegation_detail_and_extra() -> None:
+    graph = load_dump(DUMPS / "delegation_and_admincount.json")
+    finding = next(
+        finding for finding in collect_findings(graph).findings if finding.severity == "critical"
+    )
+    assert finding.extra == {"delegation": "protocol transition"}
+    assert "protocol transition" in finding.detail
+
+
+def test_protocol_delegation_is_only_reported_for_computers() -> None:
+    graph = acl_dump(
+        [
+            {
+                "id": "user:svc",
+                "name": "SVC",
+                "type": "user",
+                "properties": {"trusted_to_auth_for_delegation": True},
+            }
+        ],
+        [],
+    )
+    assert collect_findings(graph).findings == ()
+
+
+def test_admincount_anomaly_is_not_reported_inside_a_privileged_group() -> None:
+    graph = acl_dump(
+        [
+            {"id": "group:domain-admins", "name": "DOMAIN ADMINS", "type": "group"},
+            {
+                "id": "user:da",
+                "name": "DA",
+                "type": "user",
+                "properties": {"admin_count": 1},
+                "relations": [{"relation": "MemberOf", "target": "group:domain-admins"}],
+            },
+        ],
+        [],
+    )
+    assert collect_findings(graph).findings == ()
+
+
+def test_admincount_anomaly_ignores_zero_and_missing_counts() -> None:
+    graph = acl_dump(
+        [
+            {"id": "user:zero", "name": "ZERO", "type": "user", "properties": {"admin_count": 0}},
+            {"id": "user:none", "name": "NONE", "type": "user"},
+        ],
+        [],
+    )
+    assert collect_findings(graph).findings == ()
+
+
+def test_admincount_anomaly_counts_through_nested_groups() -> None:
+    graph = acl_dump(
+        [
+            {"id": "group:server-operators", "name": "SERVER OPERATORS", "type": "group"},
+            {"id": "group:ops", "name": "OPS", "type": "group"},
+            {
+                "id": "user:legacy",
+                "name": "LEGACY",
+                "type": "user",
+                "properties": {"admin_count": 2},
+                "relations": [{"relation": "MemberOf", "target": "group:ops"}],
+            },
+        ],
+        [{"source": "group:ops", "relation": "MemberOf", "target": "group:server-operators"}],
+    )
+    # user:legacy reaches a privileged group, so the adminCount is not an anomaly
+    categories = [finding.category for finding in collect_findings(graph).findings]
+    assert "admincount_anomaly" not in categories
+
+
+def test_protocol_delegation_on_a_bloodhound_export() -> None:
+    graph = load_data(
+        {
+            "computers": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1-4001",
+                    "Properties": {"name": "APP01.CORP.LOCAL", "trustedtoauth": True},
+                }
+            ]
+        }
+    )
+    assert triples(graph) == [("protocol_delegation", "high", ("S-1-5-21-1-4001",))]
+
+
 def test_clean_dump_has_no_findings() -> None:
     graph = load_dump(DUMPS / "clean.json")
     report = collect_findings(graph)

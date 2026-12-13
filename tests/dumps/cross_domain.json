@@ -1,0 +1,22 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {
+      "id": "user:robert",
+      "name": "ROBERT",
+      "type": "user",
+      "properties": {"domain": "CORP.LOCAL"}
+    },
+    {
+      "id": "group:partner-admins",
+      "name": "PARTNER ADMINS",
+      "type": "group",
+      "properties": {"domain": "PARTNER.LOCAL"}
+    }
+  ],
+  "relations": [
+    {"source": "user:robert", "relation": "MemberOf", "target": "group:partner-admins"}
+  ]
+}

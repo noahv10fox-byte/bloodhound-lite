@@ -28,6 +28,8 @@ CATEGORY_CONSTRAINED_DELEGATION = "constrained_delegation"
 CATEGORY_DANGEROUS_ACL = "dangerous_acl"
 CATEGORY_ADMIN_SESSION = "admin_session_untrusted"
 CATEGORY_STALE_ADMIN = "stale_admin_password"
+CATEGORY_PROTOCOL_DELEGATION = "protocol_delegation"
+CATEGORY_ADMINCOUNT_ANOMALY = "admincount_anomaly"
 
 CATEGORIES: tuple[str, ...] = (
     CATEGORY_NESTED_GROUPS,
@@ -38,6 +40,8 @@ CATEGORIES: tuple[str, ...] = (
     CATEGORY_DANGEROUS_ACL,
     CATEGORY_ADMIN_SESSION,
     CATEGORY_STALE_ADMIN,
+    CATEGORY_PROTOCOL_DELEGATION,
+    CATEGORY_ADMINCOUNT_ANOMALY,
 )
 
 SEVERITIES: tuple[str, ...] = ("critical", "high", "medium", "low")
@@ -116,6 +120,8 @@ def collect_findings(graph: Graph) -> FindingsReport:
     findings.extend(_acl_findings(graph))
     findings.extend(_admin_session_findings(graph))
     findings.extend(_stale_admin_findings(graph))
+    findings.extend(_protocol_delegation_findings(graph))
+    findings.extend(_admincount_anomaly_findings(graph))
     findings.sort(
         key=lambda item: (-SEVERITY_RANK.get(item.severity, 0), item.category, item.title)
     )
@@ -335,6 +341,62 @@ def _admin_session_findings(graph: Graph) -> list[Finding]:
                     objects=(user.id, computer.id),
                 )
             )
+    return findings
+
+
+def _protocol_delegation_findings(graph: Graph) -> list[Finding]:
+    """Computers trusted for protocol transition delegation."""
+    findings: list[Finding] = []
+    for computer in graph.by_type(COMPUTER):
+        if not (
+            computer.bool_prop("trusted_to_auth_for_delegation")
+            or computer.bool_prop("trustedtoauth")
+        ):
+            continue
+        severity = "critical" if graph.is_tier0(computer.id) else "high"
+        findings.append(
+            Finding(
+                category=CATEGORY_PROTOCOL_DELEGATION,
+                severity=severity,
+                title=f"{computer.name} can delegate with protocol transition",
+                detail=(
+                    f"{computer.name} is trusted for protocol transition delegation. An account "
+                    "that controls it can authenticate any user to the delegated service "
+                    "without that user's password, so it can impersonate a domain administrator."
+                ),
+                objects=(computer.id,),
+                extra={"delegation": "protocol transition"},
+            )
+        )
+    return findings
+
+
+def _admincount_anomaly_findings(graph: Graph) -> list[Finding]:
+    """Users with adminCount set but no privileged group membership."""
+    findings: list[Finding] = []
+    for user in graph.by_type(USER):
+        admin_count = user.int_prop("admin_count")
+        if admin_count < 1:
+            continue
+        if any(graph.is_privileged_group(group_id) for group_id in graph.groups_of(user.id)):
+            continue
+        findings.append(
+            Finding(
+                category=CATEGORY_ADMINCOUNT_ANOMALY,
+                severity="medium",
+                title=(
+                    f"{user.name} has adminCount {admin_count} but no privileged group membership"
+                ),
+                detail=(
+                    f"{user.name} has adminCount {admin_count}, yet the account is not a member "
+                    "of any privileged group, directly or through nesting. Either the account "
+                    "kept rights that nobody reviewed, or AdminSDHolder protection was removed "
+                    "and the value stayed behind."
+                ),
+                objects=(user.id,),
+                extra={"admin_count": str(admin_count)},
+            )
+        )
     return findings
 
 

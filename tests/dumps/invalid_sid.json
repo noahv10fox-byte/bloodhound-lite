@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "ObjectIdentifier": "S-1-5-21-XYZ-1001",
+      "Properties": {"name": "BROKEN@CORP.LOCAL"},
+      "Aces": [],
+      "Members": []
+    }
+  ]
+}

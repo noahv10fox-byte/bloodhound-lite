@@ -6,7 +6,7 @@ import json
 
 from bloodhound_lite.findings import FindingsReport
 from bloodhound_lite.model import Graph
-from bloodhound_lite.paths import PathSearch
+from bloodhound_lite.paths import PathResult, PathSearch
 
 
 def _dumps(payload: object) -> str:
@@ -50,10 +50,18 @@ def render_load(graph: Graph, output_format: str = "text") -> str:
     return "\n".join(lines)
 
 
-def render_paths(search: PathSearch, output_format: str = "text") -> str:
+def render_paths(
+    search: PathSearch, output_format: str = "text", explain_edges: bool = False
+) -> str:
     if output_format == "json":
         return _dumps(search.to_dict())
-    lines = [f"Source: {search.source.label}", f"Max depth: {search.max_depth}"]
+    lines = [
+        f"Source: {search.source.label}",
+        f"Max depth: {search.max_depth}",
+        f"Limit: {search.limit} path(s) per target",
+    ]
+    if search.avoid:
+        lines.append("Avoiding: " + ", ".join(search.avoid))
     if not search.results:
         lines.append("")
         lines.append(f"No path found from {search.source.label} within depth {search.max_depth}.")
@@ -61,18 +69,27 @@ def render_paths(search: PathSearch, output_format: str = "text") -> str:
             lines.append(f"  unreachable: {target.label}")
         return "\n".join(lines)
 
+    grouped: dict[str, list[PathResult]] = {}
     for result in search.results:
+        grouped.setdefault(result.target.id, []).append(result)
+    for target_id, paths in grouped.items():
         lines.append("")
-        lines.append(f"Target: {result.target.label}")
-        if result.length == 0:
+        lines.append(f"Target: {paths[0].target.label}")
+        if len(paths) == 1 and paths[0].length == 0:
             lines.append("  The source is the target.")
             continue
-        lines.append(f"  Path length: {result.length}")
-        for number, step in enumerate(result.steps, start=1):
-            lines.append(
-                f"  {number}. {step.source.label} -[{step.relation}]-> {step.target.label}"
-            )
-            lines.append(f"     {step.explanation}")
+        total = len(paths)
+        for index, result in enumerate(paths, start=1):
+            lines.append(f"  Path {index} of {total} (length {result.length})")
+            for number, step in enumerate(result.steps, start=1):
+                lines.append(
+                    f"  {number}. {step.source.label} -[{step.relation}]-> {step.target.label}"
+                )
+                lines.append(f"     {step.explanation}")
+                if explain_edges:
+                    lines.append(f"     why: {step.evidence}")
+        if target_id in search.truncated:
+            lines.append(f"  More shortest paths exist, only the first {search.limit} are shown.")
     if search.unreachable:
         lines.append("")
         lines.append("Unreachable targets:")

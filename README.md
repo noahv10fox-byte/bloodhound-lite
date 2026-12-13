@@ -41,9 +41,10 @@ Edges: 6 (walkable 6, derived 0)
 $ bloodhound-lite paths tests/dumps/nested_groups.json --from alice --to "DOMAIN ADMINS"
 Source: ALICE (user)
 Max depth: 8
+Limit: 10 path(s) per target
 
 Target: DOMAIN ADMINS (group)
-  Path length: 3
+  Path 1 of 1 (length 3)
   1. ALICE (user) -[MemberOf]-> HELPDESK (group)
      ALICE is a member of HELPDESK
   2. HELPDESK (group) -[MemberOf]-> TIER2 ADMINS (group)
@@ -56,7 +57,14 @@ Target: DOMAIN ADMINS (group)
   samAccountName (`alice`, `alice@corp.local`, `CORP\alice`).
 - `--to` takes one or more references, comma separated.
 - `--max-depth` limits the hops (default 8). The search is breadth first, so
-  the reported path is the shortest one.
+  every reported path is a shortest path.
+- All shortest paths are printed, up to `--limit` paths per target (default
+  10). When more exist, the output says so.
+- `--avoid` leaves objects out of the search, comma separated: trap accounts,
+  service accounts you must not touch, or a group that already has a known
+  path. A path through an avoided object is not printed.
+- `--explain-edges` adds one line per hop with the ACE or membership that
+  allows it.
 - `--format json` prints the same result as JSON (this is the whole output of a
   one hop search):
 
@@ -68,6 +76,8 @@ Target: DOMAIN ADMINS (group)
     "type": "user"
   },
   "max_depth": 8,
+  "limit": 10,
+  "avoid": [],
   "paths": [
     {
       "target": {
@@ -97,27 +107,58 @@ Target: DOMAIN ADMINS (group)
           },
           "relation": "GenericAll",
           "explanation": "HELPDESK1 has GenericAll (full control) on DOMAIN ADMINS (inherited from OU=ADMINS,DC=CORP,DC=LOCAL)",
+          "evidence": "ACE GenericAll on OU=ADMINS,DC=CORP,DC=LOCAL, inherited by DOMAIN ADMINS",
           "derived_from": "OU=ADMINS,DC=CORP,DC=LOCAL"
         }
       ]
     }
   ],
-  "unreachable": []
+  "unreachable": [],
+  "truncated": []
 }
 ```
 
 That hop comes from a right on an OU, and the text output says where it came from:
 
 ```console
-$ bloodhound-lite paths tests/dumps/acl_on_admin_ou.json --from helpdesk1 --to "DOMAIN ADMINS"
+$ bloodhound-lite paths tests/dumps/acl_on_admin_ou.json --from helpdesk1 --to "DOMAIN ADMINS" --explain-edges
 Source: HELPDESK1 (user)
 Max depth: 8
+Limit: 10 path(s) per target
 
 Target: DOMAIN ADMINS (group)
-  Path length: 1
+  Path 1 of 1 (length 1)
   1. HELPDESK1 (user) -[GenericAll]-> DOMAIN ADMINS (group)
      HELPDESK1 has GenericAll (full control) on DOMAIN ADMINS (inherited from OU=ADMINS,DC=CORP,DC=LOCAL)
+     why: ACE GenericAll on OU=ADMINS,DC=CORP,DC=LOCAL, inherited by DOMAIN ADMINS
 ```
+
+Avoiding an object and capping the number of paths:
+
+```console
+$ bloodhound-lite paths tests/dumps/nested_groups.json --from alice --to "DOMAIN ADMINS" --avoid "TIER2 ADMINS"
+Source: ALICE (user)
+Max depth: 8
+Limit: 10 path(s) per target
+Avoiding: group:tier2
+
+No path found from ALICE (user) within depth 8.
+  unreachable: DOMAIN ADMINS (group)
+
+$ bloodhound-lite paths tests/dumps/large_enterprise.json --from deepuser --to "DOMAIN ADMINS" --max-depth 12 --limit 1
+Source: DEEPUSER (user)
+Max depth: 12
+Limit: 1 path(s) per target
+
+Target: DOMAIN ADMINS (group)
+  Path 1 of 1 (length 11)
+  1. DEEPUSER (user) -[MemberOf]-> CHAIN00 (group)
+     DEEPUSER is a member of CHAIN00
+```
+
+The 230 object dump answers that search in about 0.1 ms after the JSON is
+parsed, and the whole CLI run takes about 65 ms with the Python start
+included. `tests/test_paths.py` fails when the search needs 5 s or more.
 
 ### `findings` - misconfigurations by category
 
@@ -189,16 +230,18 @@ complete output for `findings --format json tests/dumps/nested_groups.json`:
 
 ## Findings and severities
 
-| Category | What it reports | Severity |
-| --- | --- | --- |
-| `nested_groups` | A group whose membership chain ends in a privileged group, with the number of hops | `critical` when it reaches a tier-0 group (Domain Admins, Enterprise Admins, Administrators, Domain Controllers, Schema Admins, Key Admins), `high` when it reaches another privileged group |
-| `kerberoastable` | An enabled user or computer account with a service principal name | `critical` for a tier-0 identity, `high` for a privileged one, `medium` otherwise |
-| `asrep_roastable` | An enabled user without Kerberos pre-authentication | same rule as above |
-| `unconstrained_delegation` | An account or computer trusted for unconstrained delegation | `critical` for a tier-0 identity or a domain controller, `high` otherwise |
-| `constrained_delegation` | An `AllowedToDelegate` right over another object | `high` when the target is tier-0, `medium` otherwise |
-| `dangerous_acl` | `GenericAll`, `GenericWrite`, `WriteDACL`, `WriteOwner`/`Owns`, `ForceChangePassword`, `AddMember` or `DCSync` on a high value object, inherited OU rights included | `critical` for `DCSync` or a tier-0 target, `high` otherwise |
-| `admin_session_untrusted` | A privileged account with a session on a computer that is not a domain controller and is not marked `trusted` | `critical` for a tier-0 account, `high` otherwise |
-| `stale_admin_password` | A user whose password never expires and that is local administrator on 3 or more computers (directly or through a group) | `high` |
+| Category | What it reports | Severity | Example dump |
+| --- | --- | --- | --- |
+| `nested_groups` | A group whose membership chain ends in a privileged group, with the number of hops | `critical` when it reaches a tier-0 group (Domain Admins, Enterprise Admins, Administrators, Domain Controllers, Schema Admins, Key Admins), `high` when it reaches another privileged group | `nested_groups.json` |
+| `kerberoastable` | An enabled user or computer account with a service principal name | `critical` for a tier-0 identity, `high` for a privileged one, `medium` otherwise | `acl_on_admin_ou.json` |
+| `asrep_roastable` | An enabled user without Kerberos pre-authentication | same rule as above | `acl_on_admin_ou.json` |
+| `unconstrained_delegation` | An account or computer trusted for unconstrained delegation | `critical` for a tier-0 identity or a domain controller, `high` otherwise | `acl_on_admin_ou.json` |
+| `constrained_delegation` | An `AllowedToDelegate` right over another object | `high` when the target is tier-0, `medium` otherwise | `acl_on_admin_ou.json` |
+| `dangerous_acl` | `GenericAll`, `GenericWrite`, `WriteDACL`, `WriteOwner`/`Owns`, `ForceChangePassword`, `AddMember` or `DCSync` on a high value object, inherited OU rights included | `critical` for `DCSync` or a tier-0 target, `high` otherwise | `acl_on_admin_ou.json` |
+| `admin_session_untrusted` | A privileged account with a session on a computer that is not a domain controller and is not marked `trusted` | `critical` for a tier-0 account, `high` otherwise | `nested_groups.json` |
+| `stale_admin_password` | A user whose password never expires and that is local administrator on 3 or more computers (directly or through a group) | `high` | `acl_on_admin_ou.json` |
+| `protocol_delegation` | A computer trusted for protocol transition delegation (`trusted_to_auth_for_delegation`) | `critical` for a domain controller, `high` for any other computer | `delegation_and_admincount.json` |
+| `admincount_anomaly` | A user with `admin_count` above 0 that is not a member of any privileged group, directly or through nesting | `medium` | `delegation_and_admincount.json` |
 
 Two rules keep the output short:
 
@@ -208,6 +251,62 @@ Two rules keep the output short:
 
 High value objects are the domain, domain controllers, objects with
 `admin_count` above zero, privileged groups and objects with `high_value: true`.
+
+## How to add a new finding
+
+The checks live in `src/bloodhound_lite/findings.py`. The steps below add one
+more, with its tests and its documentation. Write the code first, then the
+dump, then the test.
+
+1. Add the category name as a constant next to the other `CATEGORY_*` names and
+   append it to the `CATEGORIES` tuple. The summary `by_category` and the JSON
+   output pick it up automatically.
+2. Write the check at the end of the file:
+
+   ```python
+   def _trusted_host_findings(graph: Graph) -> list[Finding]:
+       findings: list[Finding] = []
+       for computer in graph.by_type(COMPUTER):
+           if not computer.bool_prop("trusted"):
+               continue
+           findings.append(
+               Finding(
+                   category=CATEGORY_TRUSTED_HOST,
+                   severity="low",
+                   title=f"{computer.name} is marked trusted",
+                   detail=(
+                       f"{computer.name} is marked trusted, so a privileged session there "
+                       "is not reported by the admin session check."
+                   ),
+                   objects=(computer.id,),
+                   extra={"trusted": "true"},
+               )
+           )
+       return findings
+   ```
+
+   Use the graph helpers instead of writing your own walk: `graph.by_type()`,
+   `graph.groups_of()`, `graph.sessions_on()`, `graph.is_privileged()`,
+   `graph.is_tier0()`, `graph.is_high_value()` and `graph.is_domain_controller()`.
+   One `Finding` per problem, with the objects that carry the problem.
+3. Register it in `collect_findings()` with
+   `findings.extend(_trusted_host_findings(graph))`. Sorting and the summary are
+   done for you.
+4. Pick the severity from `SEVERITIES`. `critical` and `high` make the process
+   exit with 1 (`Finding.blocks`). A new `low` check does not change the exit
+   code.
+5. Add a small dump to `tests/dumps/` that triggers the new check and nothing
+   else, for example `tests/dumps/trusted_host.json`.
+6. Add a test to `tests/test_findings.py` that compares the exact
+   `(category, severity, objects)` triples, and, if the check reads a rare
+   field, a second test with a dump where the field is absent.
+7. Add the row to the findings table above, with the severity rule and the
+   example dump file name.
+8. Run the four checks from the Development section. If `ruff format` rewrites
+   the file, commit the formatted version.
+
+The existing checks must not change their output when you add a new one. The
+exact-triple tests in `tests/test_findings.py` catch that.
 
 ## Exit codes
 
@@ -303,6 +402,7 @@ Properties the checks read (all optional, keys case-insensitive):
 | `has_spn` | bool | `kerberoastable`, for dumps that only carry the flag. |
 | `preauth_required` | bool, default true | `asrep_roastable` when false. |
 | `unconstrained_delegation` | bool, default false | `unconstrained_delegation`. |
+| `trusted_to_auth_for_delegation` | bool, default false | `protocol_delegation`. |
 | `admin_count` | number | Privilege and high value detection. |
 | `password_never_expires` | bool | `stale_admin_password`. |
 | `is_dc` | bool | Domain controllers are tier-0 and trusted hosts. |
@@ -317,7 +417,8 @@ A BloodHound JSON export is accepted as it is: `users`, `groups`, `computers`,
 `gpos`, `ous` and `domains`. From each object it reads `ObjectIdentifier`,
 `Properties` (`name`, `samaccountname`, `admincount`, `enabled`, `hasspn`,
 `serviceprincipalnames`, `dontreqpreauth`, `pwdneverexpires`,
-`unconstraineddelegation`, `allowedtodelegate`, `distinguishedname`, `isdc`),
+`unconstraineddelegation`, `trustedtoauth`, `allowedtodelegate`,
+`distinguishedname`, `isdc`),
 plus `Members`, `Sessions`, `Aces` (`PrincipalSID`, `RightName`,
 `IsInherited`) and `Links` on GPOs.
 
@@ -352,8 +453,12 @@ Conversion rules:
   flags such as "this object only" are not modelled.
 - Severity is a fixed rule set, not a risk score. The thresholds are in
   `findings.py`: `LOCAL_ADMIN_THRESHOLD = 3`, and the group lists in `model.py`.
-- Paths are shortest paths to the requested targets. The tool does not group or
-  rank paths, and it does not merge paths that share a prefix.
+- Paths are shortest paths to the requested targets. Every shortest path is
+  printed up to `--limit`; the tool does not rank them and does not merge paths
+  that share a prefix. A longer path is never printed when a shorter one exists.
+- `--avoid` only changes the path search. Findings still report the avoided
+  objects, because the risk they describe does not go away when you hide a node
+  from a search.
 - One thread, no cache. A dump of a few thousand objects is fast; a full
   enterprise dump of a million objects is not what this tool is for.
 
@@ -376,9 +481,14 @@ CI runs the same commands on Ubuntu 22.04 and 24.04 with Python 3.10, 3.11 and
 | `acl_on_admin_ou.json` | `GenericAll` on the OU that holds the admin groups, plus roasting, delegation, sessions and stale admin cases. |
 | `large_enterprise.json` | 230 objects and an 11 hop chain, generated by `scripts/make_large_dump.py`. |
 | `bloodhound_mini.json` | BloodHound export with `Aces`, `Members`, `Sessions` and GPO links. |
+| `delegation_and_admincount.json` | Protocol transition delegation and an `adminCount` without a privileged group. |
 | `clean.json` | No findings and no path: exit 0. |
 | `broken_json.json` | Invalid JSON: exit 2. |
 | `dangling_group.json`, `dangling_native.json` | A reference to a group that is not in the dump. |
+| `cross_domain.json` | An edge that joins two domains: exit 2. |
+| `duplicate_ids.json` | Two objects with the same id: exit 2. |
+| `invalid_sid.json` | A malformed SID: exit 2. |
+| `session_unknown_computer.json` | A session that names a computer the dump does not have: warning, exit 0. |
 
 ## License
 

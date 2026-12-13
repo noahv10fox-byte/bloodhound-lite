@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,9 @@ from bloodhound_lite.model import (
 )
 
 NATIVE_FORMAT = "bloodhound-lite"
+
+# A Windows security identifier, for example S-1-5-21-1004336348-1177238915-682003330-512.
+_SID_PATTERN = re.compile(r"^S-1(-\d+)+$", re.IGNORECASE)
 
 BLOODHOUND_KEYS: tuple[str, ...] = ("users", "groups", "computers", "gpos", "ous", "domains")
 BLOODHOUND_TYPES: dict[str, str] = {
@@ -98,6 +102,11 @@ def load_native(data: dict[str, Any]) -> Graph:
         if not isinstance(name, str) or not name.strip():
             name = object_id.split(":", 1)[-1]
         properties = _lower_keys(item.get("properties"), f"properties of {object_id!r}")
+        if object_id in graph.objects:
+            raise GraphError(
+                f"Duplicate object id {object_id!r} at objects[{index}]. "
+                "Every object needs a unique id."
+            )
         graph.add_object(
             ADObject(id=object_id, name=name.strip(), type=object_type, properties=properties)
         )
@@ -184,6 +193,11 @@ def load_bloodhound(data: dict[str, Any]) -> Graph:
         for index, raw in enumerate(collection):
             item = _require_dict(raw, f"{key}[{index}]")
             obj = _bloodhound_object(item, BLOODHOUND_TYPES[key], key, index)
+            if obj.id in graph.objects:
+                raise GraphError(
+                    f"Duplicate object id {obj.id!r} at {key}[{index}]. "
+                    "Every object needs a unique ObjectIdentifier."
+                )
             graph.add_object(obj)
             raw_items.append((key, item, obj.id))
             identifier = obj.id
@@ -206,17 +220,33 @@ def load_bloodhound(data: dict[str, Any]) -> Graph:
     for _key, item, identifier in raw_items:
         for member in _list_field(item, "Members", identifier):
             member_id = member.get("ObjectIdentifier") or member.get("MemberId")
-            if (
-                isinstance(member_id, str)
-                and member_id.strip()
-                and not graph.has_edge(member_id.strip(), identifier, MEMBER_OF)
-            ):
-                pending.append((member_id.strip(), MEMBER_OF, identifier))
+            if not isinstance(member_id, str) or not member_id.strip():
+                continue
+            member_ref = member_id.strip()
+            if not _valid_sid(graph, member_ref, "group member"):
+                continue
+            pending.append((member_ref, MEMBER_OF, identifier))
 
         for session in _list_field(item, "Sessions", identifier):
             user_id = session.get("UserID") or session.get("UserSID")
-            if isinstance(user_id, str) and user_id.strip():
-                pending.append((user_id.strip(), HAS_SESSION, identifier))
+            computer_id = session.get("ComputerSID") or session.get("ComputerID")
+            user_ref = user_id.strip() if isinstance(user_id, str) and user_id.strip() else ""
+            computer_ref = (
+                computer_id.strip() if isinstance(computer_id, str) and computer_id.strip() else ""
+            )
+            if user_ref and computer_ref:
+                source_ref, target_ref = user_ref, computer_ref
+            elif computer_ref:
+                source_ref, target_ref = identifier, computer_ref
+            elif user_ref:
+                source_ref, target_ref = user_ref, identifier
+            else:
+                continue
+            if not _valid_sid(graph, source_ref, "session user") or not _valid_sid(
+                graph, target_ref, "session computer"
+            ):
+                continue
+            pending.append((source_ref, HAS_SESSION, target_ref))
 
         for ace in _list_field(item, "Aces", identifier):
             principal = ace.get("PrincipalSID")
@@ -226,6 +256,8 @@ def load_bloodhound(data: dict[str, Any]) -> Graph:
             if not isinstance(right, str) or not right.strip():
                 continue
             if ace.get("IsInherited") is True:
+                continue
+            if not _valid_sid(graph, principal.strip(), "ACE principal"):
                 continue
             relation = canonical_relation(right)
             if relation is None:
@@ -279,6 +311,11 @@ def _bloodhound_object(item: dict[str, Any], object_type: str, key: str, index: 
     if not spn:
         single = properties.get("spn")
         spn = _string_list(single)
+    if _looks_like_sid(object_id) and not _is_valid_sid(object_id):
+        raise GraphError(
+            f"Invalid SID {object_id!r} at {key}[{index}]. "
+            "A SID looks like S-1-5-21-<domain>-<rid>."
+        )
     properties["spn"] = list(spn)
     _normalize_bloodhound_flags(properties)
     name = properties.get("name") or properties.get("samaccountname") or object_id
@@ -298,6 +335,8 @@ def _normalize_bloodhound_flags(properties: dict[str, Any]) -> None:
         properties["password_never_expires"] = _truthy(properties["pwdneverexpires"])
     if "unconstraineddelegation" in properties:
         properties["unconstrained_delegation"] = _truthy(properties["unconstraineddelegation"])
+    if "trustedtoauth" in properties:
+        properties["trusted_to_auth_for_delegation"] = _truthy(properties["trustedtoauth"])
     if "isdc" in properties:
         properties["is_dc"] = _truthy(properties["isdc"])
     if "admincount" in properties:
@@ -356,11 +395,80 @@ def _apply_edge(graph: Graph, source: str, relation: str, target: str, strict: b
             raise GraphError(
                 f"Relation {relation!r} refers to object(s) not in the dump: {', '.join(missing)}"
             )
-        graph.warnings.append(
-            f"Edge {relation!r} skipped: object(s) not in dump: {', '.join(missing)}"
+        if relation == HAS_SESSION:
+            graph.warnings.append(
+                f"Session skipped: {', '.join(missing)} not in the dump "
+                f"(user {source!r} on computer {target!r})"
+            )
+        else:
+            graph.warnings.append(
+                f"Edge {relation!r} skipped: object(s) not in dump: {', '.join(missing)}"
+            )
+        return
+    if strict and relation == HAS_SESSION and graph.objects[target].type != COMPUTER:
+        raise GraphError(
+            f"HasSession must point to a computer, not to {target!r} ({graph.objects[target].type})"
         )
+    if _reject_cross_domain(graph, source, target, relation, strict):
         return
     graph.add_edge(source, target, relation)
+
+
+def _reject_cross_domain(
+    graph: Graph, source: str, target: str, relation: str, strict: bool
+) -> bool:
+    """Stop an edge that joins objects of two different domains. True if blocked."""
+    source_domain = _domain_of(graph, source)
+    target_domain = _domain_of(graph, target)
+    if source_domain is None or target_domain is None or source_domain == target_domain:
+        return False
+    message = (
+        f"Relation {relation!r} joins two domains: {source!r} in {source_domain} "
+        f"and {target!r} in {target_domain}"
+    )
+    if strict:
+        raise GraphError(message)
+    graph.warnings.append(f"{message}; edge skipped")
+    return True
+
+
+def _domain_of(graph: Graph, object_id: str) -> str | None:
+    obj = graph.objects.get(object_id)
+    if obj is None:
+        return graph.domain.upper() if graph.domain else None
+    value = obj.get("domain")
+    if isinstance(value, str) and value.strip():
+        return value.strip().upper()
+    dn = obj.get("dn") or obj.get("distinguishedname")
+    if isinstance(dn, str):
+        from_dn = _domain_from_dn(dn)
+        if from_dn:
+            return from_dn
+    return graph.domain.upper() if graph.domain else None
+
+
+def _domain_from_dn(dn: str) -> str | None:
+    parts = [part.strip() for part in dn.split(",")]
+    components = [part[3:].strip() for part in parts if part.lower().startswith("dc=")]
+    if not components:
+        return None
+    return ".".join(components).upper()
+
+
+def _looks_like_sid(value: str) -> bool:
+    return value.strip().upper().startswith("S-")
+
+
+def _is_valid_sid(value: str) -> bool:
+    return _SID_PATTERN.match(value.strip()) is not None
+
+
+def _valid_sid(graph: Graph, value: str, context: str) -> bool:
+    """Warn and return False for a malformed SID reference."""
+    if not _looks_like_sid(value) or _is_valid_sid(value):
+        return True
+    graph.warnings.append(f"Invalid SID {value!r} in a {context}; reference ignored")
+    return False
 
 
 def derive_ou_control(graph: Graph) -> None:

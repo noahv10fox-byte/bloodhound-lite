@@ -1,0 +1,13 @@
+{
+  "format": "bloodhound-lite",
+  "version": 1,
+  "domain": "CORP.LOCAL",
+  "objects": [
+    {"id": "user:alice", "name": "ALICE", "type": "user"},
+    {"id": "user:alice", "name": "ALICE AGAIN", "type": "user"},
+    {"id": "group:helpdesk", "name": "HELPDESK", "type": "group"}
+  ],
+  "relations": [
+    {"source": "user:alice", "relation": "MemberOf", "target": "group:helpdesk"}
+  ]
+}

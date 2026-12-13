@@ -66,8 +66,10 @@ def test_load_native_keeps_object_names_and_defaults() -> None:
 
 
 def test_load_data_detects_bloodhound_export() -> None:
-    graph = load_data({"users": [{"ObjectIdentifier": "S-1", "Properties": {"name": "X"}}]})
-    assert [obj.id for obj in graph.by_type("user")] == ["S-1"]
+    graph = load_data(
+        {"users": [{"ObjectIdentifier": "S-1-5-21-1-1", "Properties": {"name": "X"}}]}
+    )
+    assert [obj.id for obj in graph.by_type("user")] == ["S-1-5-21-1-1"]
 
 
 @pytest.mark.parametrize(
@@ -230,7 +232,7 @@ def test_bloodhound_allowed_to_delegate_is_resolved_by_spn() -> None:
         {
             "users": [
                 {
-                    "ObjectIdentifier": "S-1",
+                    "ObjectIdentifier": "S-1-5-21-1-1",
                     "Properties": {
                         "name": "SVC",
                         "samaccountname": "svc",
@@ -240,7 +242,7 @@ def test_bloodhound_allowed_to_delegate_is_resolved_by_spn() -> None:
             ],
             "computers": [
                 {
-                    "ObjectIdentifier": "S-2",
+                    "ObjectIdentifier": "S-1-5-21-1-2",
                     "Properties": {
                         "name": "PC01.CORP.LOCAL",
                         "serviceprincipalnames": ["HOST/PC01.corp.local"],
@@ -250,7 +252,7 @@ def test_bloodhound_allowed_to_delegate_is_resolved_by_spn() -> None:
             ],
         }
     )
-    assert graph.has_edge("S-1", "S-2", "AllowedToDelegate")
+    assert graph.has_edge("S-1-5-21-1-1", "S-1-5-21-1-2", "AllowedToDelegate")
 
 
 def test_bloodhound_domain_is_guessed_from_dn() -> None:
@@ -258,7 +260,7 @@ def test_bloodhound_domain_is_guessed_from_dn() -> None:
         {
             "users": [
                 {
-                    "ObjectIdentifier": "S-1",
+                    "ObjectIdentifier": "S-1-5-21-1-1",
                     "Properties": {
                         "name": "ALICE@CORP.LOCAL",
                         "distinguishedname": "CN=Alice,OU=Staff,DC=corp,DC=local",
@@ -276,13 +278,16 @@ def test_bloodhound_domain_is_guessed_from_dn() -> None:
         ({"users": {}}, "must be a list"),
         ({"users": [5]}, "must be a JSON object"),
         ({"users": [{"Properties": {"name": "X"}}]}, "needs 'ObjectIdentifier'"),
-        ({"users": [{"ObjectIdentifier": "S-1", "Properties": 3}]}, "must be a JSON object"),
         (
-            {"groups": [{"ObjectIdentifier": "S-1", "Members": 3}]},
+            {"users": [{"ObjectIdentifier": "S-1-5-21-1-1", "Properties": 3}]},
+            "must be a JSON object",
+        ),
+        (
+            {"groups": [{"ObjectIdentifier": "S-1-5-21-1-1", "Members": 3}]},
             "field 'Members' must be a list",
         ),
         (
-            {"groups": [{"ObjectIdentifier": "S-1", "Members": ["S-2"]}]},
+            {"groups": [{"ObjectIdentifier": "S-1-5-21-1-1", "Members": ["S-1-5-21-1-2"]}]},
             "must be a JSON object",
         ),
     ],
@@ -292,12 +297,139 @@ def test_bloodhound_rejects_invalid_structure(payload: Any, message: str) -> Non
         load_bloodhound(payload)
 
 
+def test_duplicate_object_id_in_a_bloodhound_export_is_an_error() -> None:
+    with pytest.raises(GraphError, match="Duplicate object id"):
+        load_bloodhound(
+            {
+                "users": [
+                    {"ObjectIdentifier": "S-1-5-21-1-7001", "Properties": {"name": "A"}},
+                    {"ObjectIdentifier": "S-1-5-21-1-7001", "Properties": {"name": "B"}},
+                ]
+            }
+        )
+
+
+def test_cross_domain_edge_is_an_error_in_a_native_dump() -> None:
+    with pytest.raises(GraphError, match="joins two domains"):
+        load_dump(DUMPS / "cross_domain.json")
+
+
+def test_cross_domain_edge_is_a_warning_in_a_bloodhound_dump() -> None:
+    graph = load_bloodhound(
+        {
+            "users": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1-7001",
+                    "Properties": {
+                        "name": "A@corp.local",
+                        "distinguishedname": "CN=A,DC=corp,DC=local",
+                    },
+                }
+            ],
+            "groups": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-2-7002",
+                    "Properties": {
+                        "name": "B@other.local",
+                        "distinguishedname": "CN=B,DC=other,DC=local",
+                    },
+                    "Members": [{"ObjectIdentifier": "S-1-5-21-1-7001"}],
+                }
+            ],
+        }
+    )
+    assert any("joins two domains" in warning for warning in graph.warnings)
+    assert not graph.has_edge("S-1-5-21-1-7001", "S-1-5-21-2-7002", MEMBER_OF)
+
+
+def test_session_on_a_computer_missing_from_the_dump_is_a_warning() -> None:
+    graph = load_dump(DUMPS / "session_unknown_computer.json")
+    assert len(graph.warnings) == 1
+    assert "Session skipped" in graph.warnings[0]
+    assert "S-1-5-21-1-9999" in graph.warnings[0]
+    assert graph.sessions_on("S-1-5-21-1-9999") == []
+
+
+def test_native_session_to_a_missing_computer_is_an_error() -> None:
+    with pytest.raises(GraphError, match="not in the dump"):
+        load_data(
+            {
+                "objects": [{"id": "user:a", "type": "user"}],
+                "relations": [
+                    {"source": "user:a", "relation": "HasSession", "target": "computer:gone"}
+                ],
+            }
+        )
+
+
+def test_native_session_must_point_to_a_computer() -> None:
+    with pytest.raises(GraphError, match="HasSession must point to a computer"):
+        load_data(
+            {
+                "objects": [
+                    {"id": "user:a", "type": "user"},
+                    {"id": "group:g", "type": "group"},
+                ],
+                "relations": [{"source": "user:a", "relation": "HasSession", "target": "group:g"}],
+            }
+        )
+
+
+def test_invalid_sid_in_a_bloodhound_export_is_an_error() -> None:
+    with pytest.raises(GraphError, match="Invalid SID"):
+        load_dump(DUMPS / "invalid_sid.json")
+
+
+def test_invalid_sid_in_a_reference_is_a_warning() -> None:
+    graph = load_bloodhound(
+        {
+            "users": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1-7001",
+                    "Properties": {"name": "A"},
+                    "Aces": [
+                        {"PrincipalSID": "S-1-5-21-BAD", "RightName": "GenericAll"},
+                    ],
+                    "Members": [{"ObjectIdentifier": "SHOULD-BE-A-SID"}],
+                }
+            ]
+        }
+    )
+    assert any("Invalid SID" in warning for warning in graph.warnings)
+    assert graph.edges == []
+
+
+def test_bloodhound_session_with_an_explicit_computer() -> None:
+    graph = load_bloodhound(
+        {
+            "users": [
+                {
+                    "ObjectIdentifier": "S-1-5-21-1-7001",
+                    "Properties": {"name": "A"},
+                    "Sessions": [{"UserSID": "S-1-5-21-1-7001", "ComputerSID": "S-1-5-21-1-8001"}],
+                }
+            ],
+            "computers": [{"ObjectIdentifier": "S-1-5-21-1-8001", "Properties": {"name": "PC1"}}],
+        }
+    )
+    assert graph.has_edge("S-1-5-21-1-7001", "S-1-5-21-1-8001", HAS_SESSION)
+
+
 def test_bloodhound_object_identifier_falls_back_to_properties() -> None:
     graph = load_bloodhound(
-        {"users": [{"Properties": {"objectid": "S-9", "name": "NINE@CORP.LOCAL"}}]}
+        {
+            "users": [
+                {
+                    "Properties": {
+                        "objectid": "S-1-5-21-1-9",
+                        "name": "NINE@CORP.LOCAL",
+                    }
+                }
+            ]
+        }
     )
-    assert [obj.id for obj in graph.by_type("user")] == ["S-9"]
-    assert graph.objects["S-9"].name == "NINE@CORP.LOCAL"
+    assert [obj.id for obj in graph.by_type("user")] == ["S-1-5-21-1-9"]
+    assert graph.objects["S-1-5-21-1-9"].name == "NINE@CORP.LOCAL"
 
 
 def test_bloodhound_computer_type_and_ace_without_principal() -> None:
@@ -305,19 +437,19 @@ def test_bloodhound_computer_type_and_ace_without_principal() -> None:
         {
             "computers": [
                 {
-                    "ObjectIdentifier": "S-1",
+                    "ObjectIdentifier": "S-1-5-21-1-1",
                     "Properties": {"name": "PC01"},
                     "Aces": [
                         {"RightName": "GenericAll"},
-                        {"PrincipalSID": "S-2", "RightName": "GenericAll"},
-                        {"PrincipalSID": "S-2"},
+                        {"PrincipalSID": "S-1-5-21-1-2", "RightName": "GenericAll"},
+                        {"PrincipalSID": "S-1-5-21-1-2"},
                     ],
                 }
             ],
-            "users": [{"ObjectIdentifier": "S-2", "Properties": {"name": "BOB"}}],
+            "users": [{"ObjectIdentifier": "S-1-5-21-1-2", "Properties": {"name": "BOB"}}],
         }
     )
-    assert graph.by_type(COMPUTER)[0].id == "S-1"
-    assert graph.has_edge("S-2", "S-1", "GenericAll")
+    assert graph.by_type(COMPUTER)[0].id == "S-1-5-21-1-1"
+    assert graph.has_edge("S-1-5-21-1-2", "S-1-5-21-1-1", "GenericAll")
     assert len(graph.edges) == 1
     assert graph.by_type(GROUP) == []

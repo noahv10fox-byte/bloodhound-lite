@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from bloodhound_lite.findings import collect_findings
-from bloodhound_lite.loaders import load_dump
+from bloodhound_lite.findings import CATEGORIES, collect_findings
+from bloodhound_lite.loaders import load_data, load_dump
 from bloodhound_lite.paths import search_paths
 from bloodhound_lite.render import load_counts, render_findings, render_load, render_paths
 
@@ -54,9 +54,11 @@ def test_paths_text_with_a_path() -> None:
     assert "Source: ALICE (user)" in text
     assert "Max depth: 8" in text
     assert "Target: DOMAIN ADMINS (group)" in text
-    assert "Path length: 3" in text
+    assert "Limit: 10 path(s) per target" in text
+    assert "Path 1 of 1 (length 3)" in text
     assert "1. ALICE (user) -[MemberOf]-> HELPDESK (group)" in text
     assert "ALICE is a member of HELPDESK" in text
+    assert "why:" not in text
 
 
 def test_paths_text_without_a_path() -> None:
@@ -76,6 +78,47 @@ def test_paths_text_lists_unreachable_targets_next_to_a_path() -> None:
     text = render_paths(search_paths(graph, "helpdesk1", "DOMAIN ADMINS,DC01", max_depth=8))
     assert "Unreachable targets:" in text
     assert "DC01.CORP.LOCAL (computer)" in text
+
+
+def test_paths_text_with_explain_edges() -> None:
+    graph = load_dump(DUMPS / "acl_on_admin_ou.json")
+    search = search_paths(graph, "helpdesk1", "DOMAIN ADMINS", max_depth=8)
+    plain = render_paths(search)
+    explained = render_paths(search, explain_edges=True)
+    assert "why:" not in plain
+    assert (
+        "why: ACE GenericAll on OU=ADMINS,DC=CORP,DC=LOCAL, inherited by DOMAIN ADMINS" in explained
+    )
+
+
+def test_paths_text_shows_several_paths_and_the_limit() -> None:
+    graph = load_data(
+        {
+            "format": "bloodhound-lite",
+            "objects": [
+                {"id": "user:root", "name": "ROOT", "type": "user"},
+                {"id": "group:a", "name": "A", "type": "group"},
+                {"id": "group:b", "name": "B", "type": "group"},
+                {"id": "group:da", "name": "DOMAIN ADMINS", "type": "group"},
+            ],
+            "relations": [
+                {"source": "user:root", "relation": "MemberOf", "target": "group:a"},
+                {"source": "user:root", "relation": "MemberOf", "target": "group:b"},
+                {"source": "group:a", "relation": "MemberOf", "target": "group:da"},
+                {"source": "group:b", "relation": "MemberOf", "target": "group:da"},
+            ],
+        }
+    )
+    text = render_paths(search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5))
+    assert "Path 1 of 2 (length 2)" in text
+    assert "Path 2 of 2 (length 2)" in text
+    capped = render_paths(search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5, limit=1))
+    assert "Path 1 of 1 (length 2)" in capped
+    assert "More shortest paths exist, only the first 1 are shown." in capped
+    avoided = render_paths(
+        search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5, avoid=["group:a"])
+    )
+    assert "Avoiding: group:a" in avoided
 
 
 def test_paths_json() -> None:
@@ -111,17 +154,5 @@ def test_findings_json() -> None:
         "medium": 0,
         "low": 0,
         "total": 0,
-        "by_category": dict.fromkeys(
-            [
-                "nested_groups",
-                "kerberoastable",
-                "asrep_roastable",
-                "unconstrained_delegation",
-                "constrained_delegation",
-                "dangerous_acl",
-                "admin_session_untrusted",
-                "stale_admin_password",
-            ],
-            0,
-        ),
+        "by_category": dict.fromkeys(CATEGORIES, 0),
     }

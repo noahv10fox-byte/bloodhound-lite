@@ -19,6 +19,7 @@ from bloodhound_lite.model import (
 )
 
 DEFAULT_MAX_DEPTH = 8
+DEFAULT_LIMIT = 10
 
 RELATION_EXPLANATIONS: dict[str, str] = {
     MEMBER_OF: "is a member of",
@@ -43,6 +44,8 @@ RELATION_EXPLANATIONS: dict[str, str] = {
     "AddKeyCredentialLink": "can write a key credential on",
 }
 
+_REMOTE_ACCESS_RELATIONS: frozenset[str] = frozenset({"CanRDP", "CanPSRemote", "ExecuteDCOM"})
+
 
 def explain_edge(edge: Edge, source: ADObject, target: ADObject) -> str:
     """Human sentence for one hop."""
@@ -53,6 +56,25 @@ def explain_edge(edge: Edge, source: ADObject, target: ADObject) -> str:
     return message
 
 
+def edge_evidence(edge: Edge, source: ADObject, target: ADObject) -> str:
+    """Where the permission behind one hop is stored in the directory."""
+    if edge.relation == MEMBER_OF:
+        return f"group membership: {source.name} is a member of {target.name}"
+    if edge.relation == ADMIN_TO:
+        return f"local group: {source.name} is in the local Administrators of {target.name}"
+    if edge.relation in _REMOTE_ACCESS_RELATIONS:
+        return f"remote access right {edge.relation} granted to {source.name} on {target.name}"
+    if edge.relation == GPLINK:
+        return f"GPO link: {target.name} has {source.name} linked"
+    if edge.relation == ALLOWED_TO_DELEGATE:
+        return f"delegation: {source.name} may delegate authentication to {target.name}"
+    if edge.relation == ALLOWED_TO_ACT:
+        return f"delegation: {source.name} may act as {target.name}"
+    if edge.derived_from:
+        return f"ACE {edge.relation} on {edge.derived_from}, inherited by {target.name}"
+    return f"ACE {edge.relation} on {target.name} held by {source.name}"
+
+
 @dataclass(frozen=True)
 class Step:
     """One hop of a path."""
@@ -61,12 +83,23 @@ class Step:
     target: ADObject
     relation: str
     explanation: str
+    evidence: str
     derived_from: str | None = None
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "from": {"id": self.source.id, "name": self.source.name, "type": self.source.type},
+            "to": {"id": self.target.id, "name": self.target.name, "type": self.target.type},
+            "relation": self.relation,
+            "explanation": self.explanation,
+            "evidence": self.evidence,
+            "derived_from": self.derived_from,
+        }
 
 
 @dataclass(frozen=True)
 class PathResult:
-    """A path from the source to one target."""
+    """One shortest path from the source to a target."""
 
     source: ADObject
     target: ADObject
@@ -82,10 +115,7 @@ class PathResult:
     def node_ids(self) -> tuple[str, ...]:
         if not self.steps:
             return (self.source.id,)
-        return (
-            self.source.id,
-            *(step.target.id for step in self.steps),
-        )
+        return (self.source.id, *(step.target.id for step in self.steps))
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -93,24 +123,7 @@ class PathResult:
             "length": self.length,
             "nodes": list(self.node_ids()),
             "relations": list(self.relations()),
-            "hops": [
-                {
-                    "from": {
-                        "id": step.source.id,
-                        "name": step.source.name,
-                        "type": step.source.type,
-                    },
-                    "to": {
-                        "id": step.target.id,
-                        "name": step.target.name,
-                        "type": step.target.type,
-                    },
-                    "relation": step.relation,
-                    "explanation": step.explanation,
-                    "derived_from": step.derived_from,
-                }
-                for step in self.steps
-            ],
+            "hops": [step.to_dict() for step in self.steps],
         }
 
 
@@ -120,8 +133,11 @@ class PathSearch:
 
     source: ADObject
     max_depth: int
+    limit: int
+    avoid: tuple[str, ...]
     results: tuple[PathResult, ...]
     unreachable: tuple[ADObject, ...]
+    truncated: tuple[str, ...]
 
     @property
     def found(self) -> bool:
@@ -131,83 +147,146 @@ class PathSearch:
         return {
             "source": {"id": self.source.id, "name": self.source.name, "type": self.source.type},
             "max_depth": self.max_depth,
+            "limit": self.limit,
+            "avoid": list(self.avoid),
             "paths": [result.to_dict() for result in self.results],
             "unreachable": [
                 {"id": obj.id, "name": obj.name, "type": obj.type} for obj in self.unreachable
             ],
+            "truncated": list(self.truncated),
         }
 
 
 def parse_targets(raw: str) -> list[str]:
-    """Split the --to argument into object references."""
+    """Split a comma separated object list into references."""
     targets = [part.strip() for part in raw.split(",") if part.strip()]
     if not targets:
-        raise ObjectNotFoundError("--to needs at least one object reference")
+        raise ObjectNotFoundError("the list needs at least one object reference")
     return targets
 
 
-def search_paths(graph: Graph, source: str, targets: str | list[str], max_depth: int) -> PathSearch:
-    """Find the shortest walkable path from source to each target."""
+def search_paths(
+    graph: Graph,
+    source: str,
+    targets: str | list[str],
+    max_depth: int,
+    limit: int = DEFAULT_LIMIT,
+    avoid: str | list[str] | None = None,
+) -> PathSearch:
+    """Find every shortest walkable path from source to each target."""
     if max_depth < 1:
         raise ValueError("--max-depth must be 1 or more")
-    start = graph.resolve(source)
-    wanted = parse_targets(targets) if isinstance(targets, str) else list(targets)
-    target_objects = [graph.resolve(reference) for reference in wanted]
+    if limit < 1:
+        raise ValueError("--limit must be 1 or more")
 
-    parents = _breadth_first(graph, start.id, max_depth)
+    start = graph.resolve(source)
+    if avoid is None:
+        avoided: list[str] = []
+    elif isinstance(avoid, str):
+        avoided = parse_targets(avoid) if avoid.strip() else []
+    else:
+        avoided = list(avoid)
+    avoid_ids = {graph.resolve(reference).id for reference in avoided}
+    if start.id in avoid_ids:
+        raise ValueError(f"--from {start.id!r} is also listed in --avoid")
+
+    wanted = parse_targets(targets) if isinstance(targets, str) else list(targets)
+    target_objects: list[ADObject] = []
+    seen_targets: set[str] = set()
+    for reference in wanted:
+        resolved = graph.resolve(reference)
+        if resolved.id in seen_targets:
+            continue
+        seen_targets.add(resolved.id)
+        target_objects.append(resolved)
+
+    distances = _distances(graph, start.id, max_depth, avoid_ids)
     results: list[PathResult] = []
     unreachable: list[ADObject] = []
+    truncated: list[str] = []
     for target in target_objects:
         if target.id == start.id:
             results.append(PathResult(source=start, target=target, steps=()))
             continue
-        path = _rebuild(graph, start.id, target.id, parents)
-        if path is None:
+        if target.id not in distances:
             unreachable.append(target)
-        else:
-            results.append(PathResult(source=start, target=target, steps=tuple(path)))
+            continue
+        chains, more = _all_shortest_paths(graph, start.id, target.id, distances, avoid_ids, limit)
+        if not chains:
+            unreachable.append(target)
+            continue
+        if more:
+            truncated.append(target.id)
+        for chain in chains:
+            results.append(PathResult(source=start, target=target, steps=tuple(chain)))
     return PathSearch(
         source=start,
         max_depth=max_depth,
+        limit=limit,
+        avoid=tuple(sorted(avoid_ids)),
         results=tuple(results),
         unreachable=tuple(unreachable),
+        truncated=tuple(truncated),
     )
 
 
-def _breadth_first(graph: Graph, start_id: str, max_depth: int) -> dict[str, Edge]:
-    """Parents of every node reachable within max_depth, walking only real hops."""
-    parents: dict[str, Edge] = {}
-    seen = {start_id}
-    queue: deque[tuple[str, int]] = deque([(start_id, 0)])
+def _distances(graph: Graph, start_id: str, max_depth: int, avoid_ids: set[str]) -> dict[str, int]:
+    """Hops from the start to every reachable node, walking only real hops."""
+    distances = {start_id: 0}
+    queue: deque[str] = deque([start_id])
     while queue:
-        current, depth = queue.popleft()
-        if depth >= max_depth:
+        current = queue.popleft()
+        if distances[current] >= max_depth:
             continue
         for edge in graph.outgoing(current):
             if edge.relation not in TRAVERSABLE_RELATIONS:
                 continue
-            if edge.target in seen:
+            if edge.target in avoid_ids or edge.target in distances:
                 continue
-            seen.add(edge.target)
-            parents[edge.target] = edge
-            queue.append((edge.target, depth + 1))
-    return parents
+            distances[edge.target] = distances[current] + 1
+            queue.append(edge.target)
+    return distances
 
 
-def _rebuild(
-    graph: Graph, start_id: str, target_id: str, parents: dict[str, Edge]
-) -> list[Step] | None:
-    if target_id not in parents:
-        return None
-    chain: list[Edge] = []
-    current = target_id
-    while current != start_id:
-        edge = parents.get(current)
-        if edge is None:
-            return None
-        chain.append(edge)
-        current = edge.source
-    chain.reverse()
+def _all_shortest_paths(
+    graph: Graph,
+    start_id: str,
+    target_id: str,
+    distances: dict[str, int],
+    avoid_ids: set[str],
+    limit: int,
+) -> tuple[list[list[Step]], bool]:
+    """Every shortest path, up to limit. The flag says whether more exist."""
+    chains: list[list[Edge]] = []
+    truncated = False
+    stack: list[tuple[str, list[Edge]]] = [(target_id, [])]
+    while stack:
+        node, chain = stack.pop()
+        if node == start_id:
+            chains.append(list(reversed(chain)))
+            if len(chains) > limit:
+                truncated = True
+                del chains[limit:]
+                break
+            continue
+        depth_before = distances.get(node)
+        if depth_before is None or depth_before < 1:
+            continue
+        predecessors = [
+            edge
+            for edge in graph.incoming(node)
+            if edge.relation in TRAVERSABLE_RELATIONS
+            and edge.source not in avoid_ids
+            and distances.get(edge.source) == depth_before - 1
+        ]
+        predecessors.sort(key=lambda edge: (edge.source, edge.relation))
+        for edge in reversed(predecessors):
+            stack.append((edge.source, [*chain, edge]))
+    chains.sort(key=lambda chain: [(edge.source, edge.relation) for edge in chain])
+    return [_to_steps(graph, chain) for chain in chains[:limit]], truncated
+
+
+def _to_steps(graph: Graph, chain: list[Edge]) -> list[Step]:
     steps: list[Step] = []
     for edge in chain:
         source_object = graph.objects[edge.source]
@@ -218,6 +297,7 @@ def _rebuild(
                 target=target_object,
                 relation=edge.relation,
                 explanation=explain_edge(edge, source_object, target_object),
+                evidence=edge_evidence(edge, source_object, target_object),
                 derived_from=edge.derived_from,
             )
         )
@@ -225,10 +305,12 @@ def _rebuild(
 
 
 __all__ = [
+    "DEFAULT_LIMIT",
     "DEFAULT_MAX_DEPTH",
     "PathResult",
     "PathSearch",
     "Step",
+    "edge_evidence",
     "explain_edge",
     "parse_targets",
     "search_paths",
