@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+from typing import Any
 
 from bloodhound_lite.model import (
     ADMIN_TO,
@@ -182,7 +183,7 @@ def search_paths(
     simple_paths: bool = False,
     all_simple_paths: bool = False,
     shortest: bool = True,
-    **kwargs: object,
+    **kwargs: Any,
 ) -> PathSearch:
     """Find every shortest walkable path from source to each target."""
     if max_depth < 1:
@@ -396,7 +397,7 @@ def search_all_paths(
     limit: int = DEFAULT_LIMIT,
     avoid: str | list[str] | None = None,
     through: str | list[str] | None = None,
-    **kwargs: object,
+    **kwargs: Any,
 ) -> PathSearch:
     """Alias for search_paths with all simple paths enabled."""
     return search_paths(
