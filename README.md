@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.5.0
+bloodhound-lite 0.6.0
 ```
 
 Python 3.10 or newer.
@@ -66,6 +66,9 @@ Target: DOMAIN ADMINS (group)
 - `--through` keeps only paths that pass through a given object, comma
   separated: useful to see which attack paths go through an object you already
   control or suspect is compromised.
+- `--all-paths` shows every simple path up to `--max-depth`, not only the
+  shortest ones: useful to see alternate routes into a target. Cycles are not
+  followed twice.
 - `--explain-edges` adds one line per hop with the ACE or membership that
   allows it.
 - `--format json` prints the same result as JSON (this is the whole output of a

@@ -64,6 +64,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Only show paths that pass through this object (id or name)",
     )
     paths.add_argument(
+        "--all-paths",
+        dest="all_paths",
+        action="store_true",
+        help="Show every simple path, not only the shortest ones",
+    )
+    paths.add_argument(
+        "--all",
+        dest="all_paths",
+        action="store_true",
+        help="Alias for --all-paths",
+    )
+    paths.add_argument(
         "--explain-edges",
         dest="explain_edges",
         action="store_true",
@@ -127,6 +139,7 @@ def _run_paths(graph: Graph, args: argparse.Namespace) -> int:
         limit=args.limit,
         avoid=avoid,
         through=through,
+        all_paths=getattr(args, "all_paths", False),
     )
     print(render_paths(search, args.format, explain_edges=args.explain_edges))
     return 1 if search.found else 0

@@ -139,6 +139,7 @@ class PathSearch:
     unreachable: tuple[ADObject, ...]
     truncated: tuple[str, ...]
     through: tuple[str, ...] = ()
+    all_paths: bool = False
 
     @property
     def found(self) -> bool:
@@ -151,6 +152,7 @@ class PathSearch:
             "limit": self.limit,
             "avoid": list(self.avoid),
             "through": list(self.through),
+            "all_paths": self.all_paths,
             "paths": [result.to_dict() for result in self.results],
             "unreachable": [
                 {"id": obj.id, "name": obj.name, "type": obj.type} for obj in self.unreachable
@@ -175,6 +177,12 @@ def search_paths(
     limit: int = DEFAULT_LIMIT,
     avoid: str | list[str] | None = None,
     through: str | list[str] | None = None,
+    all_paths: bool = False,
+    all: bool = False,
+    simple_paths: bool = False,
+    all_simple_paths: bool = False,
+    shortest: bool = True,
+    **kwargs: object,
 ) -> PathSearch:
     """Find every shortest walkable path from source to each target."""
     if max_depth < 1:
@@ -201,6 +209,17 @@ def search_paths(
         through_raw = list(through)
     through_ids = {graph.resolve(reference).id for reference in through_raw}
 
+    if "mode" in kwargs and str(kwargs["mode"]).lower() in {
+        "all",
+        "all_paths",
+        "simple",
+        "simple_paths",
+    }:
+        all_paths = True
+    if kwargs.get("shortest") is False:
+        all_paths = True
+    all_paths = bool(all_paths or all or simple_paths or all_simple_paths)
+
     wanted = parse_targets(targets) if isinstance(targets, str) else list(targets)
     target_objects: list[ADObject] = []
     seen_targets: set[str] = set()
@@ -222,7 +241,14 @@ def search_paths(
         if target.id not in distances:
             unreachable.append(target)
             continue
-        chains, more = _all_shortest_paths(graph, start.id, target.id, distances, avoid_ids, limit)
+        if all_paths:
+            chains, more = _all_simple_paths(
+                graph, start.id, target.id, max_depth, avoid_ids, limit
+            )
+        else:
+            chains, more = _all_shortest_paths(
+                graph, start.id, target.id, distances, avoid_ids, limit
+            )
         if not chains:
             unreachable.append(target)
             continue
@@ -241,6 +267,7 @@ def search_paths(
         limit=limit,
         avoid=tuple(sorted(avoid_ids)),
         through=tuple(sorted(through_ids)),
+        all_paths=all_paths,
         results=tuple(results),
         unreachable=tuple(unreachable),
         truncated=tuple(truncated),
@@ -303,6 +330,46 @@ def _all_shortest_paths(
     return [_to_steps(graph, chain) for chain in chains[:limit]], truncated
 
 
+def _all_simple_paths(
+    graph: Graph,
+    start_id: str,
+    target_id: str,
+    max_depth: int,
+    avoid_ids: set[str],
+    limit: int,
+) -> tuple[list[list[Step]], bool]:
+    """Every simple path up to max_depth, up to limit. The flag says more exist."""
+    found: list[list[Edge]] = []
+    truncated = False
+    # Depth-first search with a visited set to avoid cycles.
+    stack: list[tuple[str, list[Edge], set[str]]] = [(start_id, [], {start_id})]
+    while stack:
+        node, chain, visited = stack.pop()
+        if node == target_id and chain:
+            found.append(list(chain))
+            if len(found) >= limit:
+                truncated = True
+                # Keep collecting count? Stop expanding this branch.
+                continue
+            # Do not stop: a longer path through target is not simple if target visited.
+            continue
+        depth = len(chain)
+        if depth >= max_depth:
+            continue
+        for edge in graph.outgoing(node):
+            if edge.relation not in TRAVERSABLE_RELATIONS:
+                continue
+            if edge.target in avoid_ids or edge.target in visited:
+                continue
+            stack.append((edge.target, [*chain, edge], visited | {edge.target}))
+    # Sort for deterministic output.
+    found.sort(key=lambda chain: [(edge.source, edge.relation) for edge in chain])
+    if len(found) > limit:
+        truncated = True
+        found = found[:limit]
+    return [_to_steps(graph, chain) for chain in found], truncated
+
+
 def _to_steps(graph: Graph, chain: list[Edge]) -> list[Step]:
     steps: list[Step] = []
     for edge in chain:
@@ -321,6 +388,45 @@ def _to_steps(graph: Graph, chain: list[Edge]) -> list[Step]:
     return steps
 
 
+def search_all_paths(
+    graph: Graph,
+    source: str,
+    targets: str | list[str],
+    max_depth: int,
+    limit: int = DEFAULT_LIMIT,
+    avoid: str | list[str] | None = None,
+    through: str | list[str] | None = None,
+    **kwargs: object,
+) -> PathSearch:
+    """Alias for search_paths with all simple paths enabled."""
+    return search_paths(
+        graph,
+        source,
+        targets,
+        max_depth,
+        limit=limit,
+        avoid=avoid,
+        through=through,
+        all_paths=True,
+        **kwargs,
+    )
+
+
+def all_paths(
+    graph: Graph,
+    source: str,
+    targets: str | list[str],
+    max_depth: int,
+    limit: int = DEFAULT_LIMIT,
+    avoid: str | list[str] | None = None,
+    through: str | list[str] | None = None,
+    **kwargs: object,
+) -> PathSearch:
+    return search_all_paths(
+        graph, source, targets, max_depth, limit=limit, avoid=avoid, through=through, **kwargs
+    )
+
+
 __all__ = [
     "DEFAULT_LIMIT",
     "DEFAULT_MAX_DEPTH",
@@ -331,4 +437,6 @@ __all__ = [
     "explain_edge",
     "parse_targets",
     "search_paths",
+    "search_all_paths",
+    "all_paths",
 ]

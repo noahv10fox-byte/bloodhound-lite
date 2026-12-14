@@ -284,7 +284,7 @@ def test_version() -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert __version__ == "0.5.0"
+    assert __version__ == "0.6.0"
 
 
 def test_module_entry_point() -> None:

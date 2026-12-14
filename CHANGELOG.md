@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - 2026-12-14
+
+### Added
+- `--all-paths` for `paths`: enumerate every simple path up to `--max-depth`,
+  not only the shortest ones. Cycles are not followed twice.
+
+
 ## [0.5.0] - 2026-12-14
 
 ### Added
