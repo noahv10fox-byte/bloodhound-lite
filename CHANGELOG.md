@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0] - 2026-12-14
+
+### Added
+- `reachable` and `distances` in the path search result: every object reached
+  within `--max-depth` and its hop count from the source.
+
 ## [0.6.0] - 2026-12-14
 
 ### Added

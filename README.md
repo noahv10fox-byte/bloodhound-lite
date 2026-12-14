@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.6.0
+bloodhound-lite 0.7.0
 ```
 
 Python 3.10 or newer.
@@ -69,6 +69,9 @@ Target: DOMAIN ADMINS (group)
 - `--all-paths` shows every simple path up to `--max-depth`, not only the
   shortest ones: useful to see alternate routes into a target. Cycles are not
   followed twice.
+- The JSON output also lists `reachable` (every object id reached within
+  `--max-depth`) and `distances` (hops from the source to each), so you can
+  spot the closest entry points even when a target is not reached.
 - `--explain-edges` adds one line per hop with the ACE or membership that
   allows it.
 - `--format json` prints the same result as JSON (this is the whole output of a

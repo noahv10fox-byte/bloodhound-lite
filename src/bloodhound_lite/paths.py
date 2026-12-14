@@ -141,10 +141,16 @@ class PathSearch:
     truncated: tuple[str, ...]
     through: tuple[str, ...] = ()
     all_paths: bool = False
+    reachable: tuple[str, ...] = ()
+    distance_items: tuple[tuple[str, int], ...] = ()
 
     @property
     def found(self) -> bool:
         return bool(self.results)
+
+    @property
+    def distances(self) -> dict[str, int]:
+        return dict(self.distance_items)
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -154,6 +160,8 @@ class PathSearch:
             "avoid": list(self.avoid),
             "through": list(self.through),
             "all_paths": self.all_paths,
+            "reachable": list(self.reachable),
+            "distances": dict(self.distance_items),
             "paths": [result.to_dict() for result in self.results],
             "unreachable": [
                 {"id": obj.id, "name": obj.name, "type": obj.type} for obj in self.unreachable
@@ -269,6 +277,8 @@ def search_paths(
         avoid=tuple(sorted(avoid_ids)),
         through=tuple(sorted(through_ids)),
         all_paths=all_paths,
+        reachable=tuple(sorted(distances)),
+        distance_items=tuple(sorted(distances.items())),
         results=tuple(results),
         unreachable=tuple(unreachable),
         truncated=tuple(truncated),

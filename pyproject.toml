@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bloodhound-lite"
-version = "0.6.0"
+version = "0.7.0"
 description = "Find Active Directory attack paths and misconfigurations from a JSON dump."
 readme = "README.md"
 requires-python = ">=3.10"
