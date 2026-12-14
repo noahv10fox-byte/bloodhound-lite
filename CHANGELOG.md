@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.0] - 2026-12-14
+
+### Added
+- `--through` filter for `paths`: keep only paths that pass through a given object.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

@@ -159,6 +159,15 @@ def test_limit_caps_the_paths_and_marks_the_result() -> None:
     assert search.truncated == ("group:da",)
 
 
+def test_through_filters_paths() -> None:
+    graph = diamond_graph()
+    search = search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5, through=["group:a"])
+    assert [result.node_ids() for result in search.results] == [
+        ("user:root", "group:a", "group:da"),
+    ]
+    assert search.through == ("group:a",)
+
+
 def test_avoid_removes_an_object_from_the_search() -> None:
     graph = diamond_graph()
     search = search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5, avoid=["group:a"])

@@ -58,6 +58,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Objects to exclude from the search, comma separated (id or name)",
     )
     paths.add_argument(
+        "--through",
+        dest="through",
+        default="",
+        help="Only show paths that pass through this object (id or name)",
+    )
+    paths.add_argument(
         "--explain-edges",
         dest="explain_edges",
         action="store_true",
@@ -112,6 +118,7 @@ def _run_paths(graph: Graph, args: argparse.Namespace) -> int:
         print("bloodhound-lite: error: --limit must be 1 or more", file=sys.stderr)
         return 2
     avoid = parse_targets(args.avoid) if args.avoid.strip() else []
+    through = parse_targets(args.through) if args.through.strip() else []
     search = search_paths(
         graph,
         args.source,
@@ -119,6 +126,7 @@ def _run_paths(graph: Graph, args: argparse.Namespace) -> int:
         args.max_depth,
         limit=args.limit,
         avoid=avoid,
+        through=through,
     )
     print(render_paths(search, args.format, explain_edges=args.explain_edges))
     return 1 if search.found else 0

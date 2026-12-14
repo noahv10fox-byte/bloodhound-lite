@@ -138,6 +138,7 @@ class PathSearch:
     results: tuple[PathResult, ...]
     unreachable: tuple[ADObject, ...]
     truncated: tuple[str, ...]
+    through: tuple[str, ...] = ()
 
     @property
     def found(self) -> bool:
@@ -149,6 +150,7 @@ class PathSearch:
             "max_depth": self.max_depth,
             "limit": self.limit,
             "avoid": list(self.avoid),
+            "through": list(self.through),
             "paths": [result.to_dict() for result in self.results],
             "unreachable": [
                 {"id": obj.id, "name": obj.name, "type": obj.type} for obj in self.unreachable
@@ -172,6 +174,7 @@ def search_paths(
     max_depth: int,
     limit: int = DEFAULT_LIMIT,
     avoid: str | list[str] | None = None,
+    through: str | list[str] | None = None,
 ) -> PathSearch:
     """Find every shortest walkable path from source to each target."""
     if max_depth < 1:
@@ -189,6 +192,14 @@ def search_paths(
     avoid_ids = {graph.resolve(reference).id for reference in avoided}
     if start.id in avoid_ids:
         raise ValueError(f"--from {start.id!r} is also listed in --avoid")
+
+    if through is None:
+        through_raw: list[str] = []
+    elif isinstance(through, str):
+        through_raw = parse_targets(through) if through.strip() else []
+    else:
+        through_raw = list(through)
+    through_ids = {graph.resolve(reference).id for reference in through_raw}
 
     wanted = parse_targets(targets) if isinstance(targets, str) else list(targets)
     target_objects: list[ADObject] = []
@@ -219,11 +230,17 @@ def search_paths(
             truncated.append(target.id)
         for chain in chains:
             results.append(PathResult(source=start, target=target, steps=tuple(chain)))
+    if through_ids:
+        filtered: list[PathResult] = [
+            result for result in results if through_ids.issubset(set(result.node_ids()))
+        ]
+        results = filtered
     return PathSearch(
         source=start,
         max_depth=max_depth,
         limit=limit,
         avoid=tuple(sorted(avoid_ids)),
+        through=tuple(sorted(through_ids)),
         results=tuple(results),
         unreachable=tuple(unreachable),
         truncated=tuple(truncated),
