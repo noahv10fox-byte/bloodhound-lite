@@ -76,6 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Alias for --all-paths",
     )
     paths.add_argument(
+        "--exclude-relations",
+        dest="exclude_relations",
+        default="",
+        help="Relation types to ignore in the search, comma separated",
+    )
+    paths.add_argument(
         "--explain-edges",
         dest="explain_edges",
         action="store_true",
@@ -140,6 +146,7 @@ def _run_paths(graph: Graph, args: argparse.Namespace) -> int:
         avoid=avoid,
         through=through,
         all_paths=getattr(args, "all_paths", False),
+        exclude_relations=args.exclude_relations,
     )
     print(render_paths(search, args.format, explain_edges=args.explain_edges))
     return 1 if search.found else 0

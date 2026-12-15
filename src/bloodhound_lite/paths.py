@@ -17,6 +17,7 @@ from bloodhound_lite.model import (
     Edge,
     Graph,
     ObjectNotFoundError,
+    canonical_relation,
 )
 
 DEFAULT_MAX_DEPTH = 8
@@ -145,6 +146,7 @@ class PathSearch:
     distance_items: tuple[tuple[str, int], ...] = ()
     entry_point_items: tuple[str, ...] = ()
     entry_distance_items: tuple[tuple[str, int], ...] = ()
+    excluded_relations: tuple[str, ...] = ()
 
     @property
     def found(self) -> bool:
@@ -170,6 +172,7 @@ class PathSearch:
             "avoid": list(self.avoid),
             "through": list(self.through),
             "all_paths": self.all_paths,
+            "excluded_relations": list(self.excluded_relations),
             "reachable": list(self.reachable),
             "distances": dict(self.distance_items),
             "entry_points": list(self.entry_point_items),
@@ -190,6 +193,23 @@ def parse_targets(raw: str) -> list[str]:
     return targets
 
 
+def parse_relations(raw: str) -> list[str]:
+    """Split a comma separated relation list into canonical hop names."""
+    items = [part.strip() for part in raw.split(",") if part.strip()]
+    if not items:
+        raise ValueError("--exclude-relations needs at least one relation name")
+    relations: list[str] = []
+    for item in items:
+        canonical = canonical_relation(item)
+        if canonical is None:
+            raise ValueError(f"unknown relation for --exclude-relations: {item!r}")
+        if canonical not in TRAVERSABLE_RELATIONS:
+            raise ValueError(f"relation is not a walkable hop: {canonical}")
+        if canonical not in relations:
+            relations.append(canonical)
+    return sorted(relations)
+
+
 def search_paths(
     graph: Graph,
     source: str,
@@ -203,6 +223,7 @@ def search_paths(
     simple_paths: bool = False,
     all_simple_paths: bool = False,
     shortest: bool = True,
+    exclude_relations: str | list[str] | None = None,
     **kwargs: Any,
 ) -> PathSearch:
     """Find every shortest walkable path from source to each target."""
@@ -230,6 +251,17 @@ def search_paths(
         through_raw = list(through)
     through_ids = {graph.resolve(reference).id for reference in through_raw}
 
+    excluded_relations: list[str] = []
+    if exclude_relations is not None:
+        if isinstance(exclude_relations, str):
+            if exclude_relations.strip():
+                excluded_relations = parse_relations(exclude_relations)
+        else:
+            for raw_relation in exclude_relations:
+                excluded_relations.extend(parse_relations(str(raw_relation)))
+            excluded_relations = sorted(set(excluded_relations))
+    excluded_set = set(excluded_relations)
+
     if "mode" in kwargs and str(kwargs["mode"]).lower() in {
         "all",
         "all_paths",
@@ -251,7 +283,7 @@ def search_paths(
         seen_targets.add(resolved.id)
         target_objects.append(resolved)
 
-    distances = _distances(graph, start.id, max_depth, avoid_ids)
+    distances = _distances(graph, start.id, max_depth, avoid_ids, excluded_set)
     results: list[PathResult] = []
     unreachable: list[ADObject] = []
     truncated: list[str] = []
@@ -264,11 +296,11 @@ def search_paths(
             continue
         if all_paths:
             chains, more = _all_simple_paths(
-                graph, start.id, target.id, max_depth, avoid_ids, limit
+                graph, start.id, target.id, max_depth, avoid_ids, limit, excluded_set
             )
         else:
             chains, more = _all_shortest_paths(
-                graph, start.id, target.id, distances, avoid_ids, limit
+                graph, start.id, target.id, distances, avoid_ids, limit, excluded_set
             )
         if not chains:
             unreachable.append(target)
@@ -287,7 +319,7 @@ def search_paths(
     for target in target_objects:
         if target.id in avoid_ids:
             continue
-        reverse = _reverse_distances(graph, target.id, max_depth, avoid_ids)
+        reverse = _reverse_distances(graph, target.id, max_depth, avoid_ids, excluded_set)
         for node_id, distance in reverse.items():
             if node_id not in entry_distances or distance < entry_distances[node_id]:
                 entry_distances[node_id] = distance
@@ -303,13 +335,20 @@ def search_paths(
         distance_items=tuple(sorted(distances.items())),
         entry_point_items=tuple(sorted(entry_distances)),
         entry_distance_items=tuple(sorted(entry_distances.items())),
+        excluded_relations=tuple(excluded_relations),
         results=tuple(results),
         unreachable=tuple(unreachable),
         truncated=tuple(truncated),
     )
 
 
-def _distances(graph: Graph, start_id: str, max_depth: int, avoid_ids: set[str]) -> dict[str, int]:
+def _distances(
+    graph: Graph,
+    start_id: str,
+    max_depth: int,
+    avoid_ids: set[str],
+    excluded_relations: set[str],
+) -> dict[str, int]:
     """Hops from the start to every reachable node, walking only real hops."""
     distances = {start_id: 0}
     queue: deque[str] = deque([start_id])
@@ -318,7 +357,7 @@ def _distances(graph: Graph, start_id: str, max_depth: int, avoid_ids: set[str])
         if distances[current] >= max_depth:
             continue
         for edge in graph.outgoing(current):
-            if edge.relation not in TRAVERSABLE_RELATIONS:
+            if edge.relation not in TRAVERSABLE_RELATIONS or edge.relation in excluded_relations:
                 continue
             if edge.target in avoid_ids or edge.target in distances:
                 continue
@@ -328,7 +367,11 @@ def _distances(graph: Graph, start_id: str, max_depth: int, avoid_ids: set[str])
 
 
 def _reverse_distances(
-    graph: Graph, target_id: str, max_depth: int, avoid_ids: set[str]
+    graph: Graph,
+    target_id: str,
+    max_depth: int,
+    avoid_ids: set[str],
+    excluded_relations: set[str],
 ) -> dict[str, int]:
     """Hops from each object to the target, walking backwards through real hops."""
     distances = {target_id: 0}
@@ -338,7 +381,7 @@ def _reverse_distances(
         if distances[current] >= max_depth:
             continue
         for edge in graph.incoming(current):
-            if edge.relation not in TRAVERSABLE_RELATIONS:
+            if edge.relation not in TRAVERSABLE_RELATIONS or edge.relation in excluded_relations:
                 continue
             if edge.source in avoid_ids or edge.source in distances:
                 continue
@@ -354,6 +397,7 @@ def _all_shortest_paths(
     distances: dict[str, int],
     avoid_ids: set[str],
     limit: int,
+    excluded_relations: set[str],
 ) -> tuple[list[list[Step]], bool]:
     """Every shortest path, up to limit. The flag says whether more exist."""
     chains: list[list[Edge]] = []
@@ -375,6 +419,7 @@ def _all_shortest_paths(
             edge
             for edge in graph.incoming(node)
             if edge.relation in TRAVERSABLE_RELATIONS
+            and edge.relation not in excluded_relations
             and edge.source not in avoid_ids
             and distances.get(edge.source) == depth_before - 1
         ]
@@ -392,6 +437,7 @@ def _all_simple_paths(
     max_depth: int,
     avoid_ids: set[str],
     limit: int,
+    excluded_relations: set[str],
 ) -> tuple[list[list[Step]], bool]:
     """Every simple path up to max_depth, up to limit. The flag says more exist."""
     found: list[list[Edge]] = []
@@ -412,7 +458,7 @@ def _all_simple_paths(
         if depth >= max_depth:
             continue
         for edge in graph.outgoing(node):
-            if edge.relation not in TRAVERSABLE_RELATIONS:
+            if edge.relation not in TRAVERSABLE_RELATIONS or edge.relation in excluded_relations:
                 continue
             if edge.target in avoid_ids or edge.target in visited:
                 continue
@@ -490,6 +536,7 @@ __all__ = [
     "Step",
     "edge_evidence",
     "explain_edge",
+    "parse_relations",
     "parse_targets",
     "search_paths",
     "search_all_paths",

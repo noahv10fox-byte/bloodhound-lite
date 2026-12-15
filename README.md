@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.8.0
+bloodhound-lite 0.9.0
 ```
 
 Python 3.10 or newer.
@@ -69,6 +69,10 @@ Target: DOMAIN ADMINS (group)
 - `--all-paths` shows every simple path up to `--max-depth`, not only the
   shortest ones: useful to see alternate routes into a target. Cycles are not
   followed twice.
+- `--exclude-relations` leaves relation types out of the search, comma
+  separated and case-insensitive (for example `MemberOf,GPLink`). It applies to
+  paths, `reachable`, `distances`, `entry_points` and `entry_distances`.
+  Findings are not affected.
 - The JSON output also lists `reachable` (every object id reached within
   `--max-depth`) and `distances` (hops from the source to each), so you can
   spot the closest entry points even when a target is not reached.
@@ -90,6 +94,33 @@ Target: DOMAIN ADMINS (group)
   "max_depth": 8,
   "limit": 10,
   "avoid": [],
+  "through": [],
+  "all_paths": false,
+  "excluded_relations": [],
+  "reachable": [
+    "group:domain-admins",
+    "group:helpdesk",
+    "group:server-admins",
+    "ou:admins",
+    "user:helpdesk1"
+  ],
+  "distances": {
+    "group:domain-admins": 1,
+    "group:helpdesk": 1,
+    "group:server-admins": 1,
+    "ou:admins": 1,
+    "user:helpdesk1": 0
+  },
+  "entry_points": [
+    "group:domain-admins",
+    "user:da",
+    "user:helpdesk1"
+  ],
+  "entry_distances": {
+    "group:domain-admins": 0,
+    "user:da": 1,
+    "user:helpdesk1": 1
+  },
   "paths": [
     {
       "target": {
@@ -166,6 +197,19 @@ Target: DOMAIN ADMINS (group)
   Path 1 of 1 (length 11)
   1. DEEPUSER (user) -[MemberOf]-> CHAIN00 (group)
      DEEPUSER is a member of CHAIN00
+```
+
+Ignoring membership edges so the search only walks other kinds of hops:
+
+```console
+$ bloodhound-lite paths tests/dumps/nested_groups.json --from alice --to "DOMAIN ADMINS" --exclude-relations MemberOf
+Source: ALICE (user)
+Max depth: 8
+Limit: 10 path(s) per target
+Excluding relations: MemberOf
+
+No path found from ALICE (user) within depth 8.
+  unreachable: DOMAIN ADMINS (group)
 ```
 
 The 230 object dump answers that search in about 0.1 ms after the JSON is
@@ -328,7 +372,7 @@ exact-triple tests in `tests/test_findings.py` catch that.
 | --- | --- |
 | `0` | No findings and no path. `load` always returns 0 unless the dump is bad. |
 | `1` | At least one `critical`/`high` finding, or at least one path found. |
-| `2` | The dump cannot be read or parsed, or the graph is invalid (unknown type, unknown relation, dangling reference in a native dump, unknown object in a query, bad `--max-depth`). |
+| `2` | The dump cannot be read or parsed, or the graph is invalid (unknown type, unknown relation, dangling reference in a native dump, unknown object in a query, bad `--max-depth`, bad `--exclude-relations`). |
 
 ## Input format
 
@@ -475,6 +519,10 @@ Conversion rules:
 - `--avoid` only changes the path search. Findings still report the avoided
   objects, because the risk they describe does not go away when you hide a node
   from a search.
+- `--exclude-relations` also only changes the path search; findings still
+  report the excluded relations. Only walkable hop relations can be excluded
+  (`HasSession` and `Contains` are never hops), and an unknown or non-hop
+  relation is an error (exit 2).
 - One thread, no cache. A dump of a few thousand objects is fast; a full
   enterprise dump of a million objects is not what this tool is for.
 

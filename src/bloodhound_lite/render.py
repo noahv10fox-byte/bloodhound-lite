@@ -64,6 +64,8 @@ def render_paths(
         lines.append("Avoiding: " + ", ".join(search.avoid))
     if search.through:
         lines.append("Through: " + ", ".join(search.through))
+    if search.excluded_relations:
+        lines.append("Excluding relations: " + ", ".join(search.excluded_relations))
     if not search.results:
         lines.append("")
         lines.append(f"No path found from {search.source.label} within depth {search.max_depth}.")

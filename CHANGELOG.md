@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0] - 2026-12-15
+
+### Added
+- `--exclude-relations` for `paths`: ignore the given relation types (comma
+  separated, case-insensitive) in paths, `reachable`, `distances`,
+  `entry_points` and `entry_distances`. The result also lists
+  `excluded_relations`.
+
 ## [0.8.0] - 2026-12-15
 
 ### Added
