@@ -14,7 +14,7 @@ library only.
 ```console
 $ python -m pip install -e .
 $ bloodhound-lite --version
-bloodhound-lite 0.7.0
+bloodhound-lite 0.8.0
 ```
 
 Python 3.10 or newer.
@@ -72,6 +72,9 @@ Target: DOMAIN ADMINS (group)
 - The JSON output also lists `reachable` (every object id reached within
   `--max-depth`) and `distances` (hops from the source to each), so you can
   spot the closest entry points even when a target is not reached.
+- It also lists `entry_points` (every object id that can reach a target within
+  `--max-depth`) and `entry_distances` (hops from each to the nearest target),
+  so you can choose where to start even before a path is found.
 - `--explain-edges` adds one line per hop with the ACE or membership that
   allows it.
 - `--format json` prints the same result as JSON (this is the whole output of a

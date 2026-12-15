@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-15
+
+### Added
+- `entry_points` and `entry_distances` in the path search result: every object
+  that can reach a target within `--max-depth` and its hop count to the target.
+
 ## [0.7.0] - 2026-12-14
 
 ### Added

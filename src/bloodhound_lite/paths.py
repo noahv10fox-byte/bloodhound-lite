@@ -143,6 +143,8 @@ class PathSearch:
     all_paths: bool = False
     reachable: tuple[str, ...] = ()
     distance_items: tuple[tuple[str, int], ...] = ()
+    entry_point_items: tuple[str, ...] = ()
+    entry_distance_items: tuple[tuple[str, int], ...] = ()
 
     @property
     def found(self) -> bool:
@@ -151,6 +153,14 @@ class PathSearch:
     @property
     def distances(self) -> dict[str, int]:
         return dict(self.distance_items)
+
+    @property
+    def entry_points(self) -> tuple[str, ...]:
+        return self.entry_point_items
+
+    @property
+    def entry_distances(self) -> dict[str, int]:
+        return dict(self.entry_distance_items)
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -162,6 +172,8 @@ class PathSearch:
             "all_paths": self.all_paths,
             "reachable": list(self.reachable),
             "distances": dict(self.distance_items),
+            "entry_points": list(self.entry_point_items),
+            "entry_distances": dict(self.entry_distance_items),
             "paths": [result.to_dict() for result in self.results],
             "unreachable": [
                 {"id": obj.id, "name": obj.name, "type": obj.type} for obj in self.unreachable
@@ -270,6 +282,16 @@ def search_paths(
             result for result in results if through_ids.issubset(set(result.node_ids()))
         ]
         results = filtered
+
+    entry_distances: dict[str, int] = {}
+    for target in target_objects:
+        if target.id in avoid_ids:
+            continue
+        reverse = _reverse_distances(graph, target.id, max_depth, avoid_ids)
+        for node_id, distance in reverse.items():
+            if node_id not in entry_distances or distance < entry_distances[node_id]:
+                entry_distances[node_id] = distance
+
     return PathSearch(
         source=start,
         max_depth=max_depth,
@@ -279,6 +301,8 @@ def search_paths(
         all_paths=all_paths,
         reachable=tuple(sorted(distances)),
         distance_items=tuple(sorted(distances.items())),
+        entry_point_items=tuple(sorted(entry_distances)),
+        entry_distance_items=tuple(sorted(entry_distances.items())),
         results=tuple(results),
         unreachable=tuple(unreachable),
         truncated=tuple(truncated),
@@ -300,6 +324,26 @@ def _distances(graph: Graph, start_id: str, max_depth: int, avoid_ids: set[str])
                 continue
             distances[edge.target] = distances[current] + 1
             queue.append(edge.target)
+    return distances
+
+
+def _reverse_distances(
+    graph: Graph, target_id: str, max_depth: int, avoid_ids: set[str]
+) -> dict[str, int]:
+    """Hops from each object to the target, walking backwards through real hops."""
+    distances = {target_id: 0}
+    queue: deque[str] = deque([target_id])
+    while queue:
+        current = queue.popleft()
+        if distances[current] >= max_depth:
+            continue
+        for edge in graph.incoming(current):
+            if edge.relation not in TRAVERSABLE_RELATIONS:
+                continue
+            if edge.source in avoid_ids or edge.source in distances:
+                continue
+            distances[edge.source] = distances[current] + 1
+            queue.append(edge.source)
     return distances
 
 

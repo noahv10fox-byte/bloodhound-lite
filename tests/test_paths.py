@@ -245,6 +245,25 @@ def test_explain_edge_handles_unknown_relations() -> None:
     assert explain_edge(odd, source, target) == "ALICE has TeleportsTo over HELPDESK"
 
 
+def test_entry_points_reverse_reachability() -> None:
+    graph = diamond_graph()
+    search = search_paths(graph, "root", "DOMAIN ADMINS", max_depth=5)
+    assert search.entry_points == ("group:a", "group:b", "group:da", "user:root")
+    assert search.entry_distances == {
+        "group:a": 1,
+        "group:b": 1,
+        "group:da": 0,
+        "user:root": 2,
+    }
+
+
+def test_entry_points_one_hop() -> None:
+    graph = diamond_graph()
+    search = search_paths(graph, "root", "group:a", max_depth=1)
+    assert search.entry_points == ("group:a", "user:root")
+    assert search.entry_distances["user:root"] == 1
+
+
 def test_json_payload_shape() -> None:
     graph = load_dump(DUMPS / "nested_groups.json")
     payload = search_paths(graph, "alice", "DOMAIN ADMINS", max_depth=8).to_dict()
